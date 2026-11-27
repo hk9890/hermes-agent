@@ -441,7 +441,40 @@ export const slateTheme: DesktopTheme = {
   }
 }
 
+// personal-agents fork: the seeds of Harbor, in the keys the skin converter reads.
+const HARBOR_DARK_SKIN_COLORS = {
+  status_bar_bg: '#111417',
+  banner_text: '#dfe3e6',
+  ui_accent: '#5fb3a8',
+  banner_border: '#262c31',
+  banner_dim: '#8a949c',
+  ui_error: '#e5645f',
+  completion_menu_bg: '#181c20'
+}
+
+const HARBOR_LIGHT_SKIN_COLORS = {
+  status_bar_bg: '#f6f5f1',
+  banner_text: '#1d2226',
+  ui_accent: '#1f7a6f',
+  banner_border: '#d9d6cd',
+  banner_dim: '#5d666d',
+  ui_error: '#c0392b',
+  completion_menu_bg: '#ffffff'
+}
+
+const harborPalette = (colors: Record<string, string>) => skinToDesktopTheme({ name: 'harbor', colors })!.colors
+
+/** Harbor — the personal-agents fork's own look: calm slate with a teal accent. */
+export const harborTheme: DesktopTheme = {
+  name: 'harbor',
+  label: 'Harbor',
+  description: 'Calm slate with a teal accent',
+  colors: harborPalette(HARBOR_LIGHT_SKIN_COLORS),
+  darkColors: harborPalette(HARBOR_DARK_SKIN_COLORS)
+}
+
 export const BUILTIN_THEMES: Record<string, DesktopTheme> = {
+  harbor: harborTheme,
   nous: nousTheme,
   github: githubTheme,
   catppuccin: catppuccinTheme,
@@ -459,7 +492,7 @@ export const BUILTIN_THEMES: Record<string, DesktopTheme> = {
 export const BUILTIN_THEME_LIST = Object.values(BUILTIN_THEMES)
 
 /** Skin used when nothing is persisted or the persisted name is retired. */
-export const DEFAULT_SKIN_NAME = 'nous'
+export const DEFAULT_SKIN_NAME = 'harbor'
 
 /** Names that no longer resolve to a skin of their own. A stored pick of one
  *  falls back to DEFAULT_SKIN_NAME, and a cached backend theme under one is
