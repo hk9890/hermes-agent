@@ -10,6 +10,7 @@ import { AgentOrb } from '@/components/ui/agent-orb'
 import { Tip } from '@/components/ui/tooltip'
 import { translateNow } from '@/i18n'
 import type { ChatHeaderIdentity } from '@/lib/chat-header-identity'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { $chatAgentChipCompact } from '@/store/chat-agent-chip'
 import { $showsAdvancedChrome } from '@/store/interface-mode'
 import { $botChatScopes, $sessionTiles, type SessionTile, type SessionTileWorkspaceScope } from '@/store/session-states'
@@ -123,7 +124,7 @@ function BotChatTabLeadButton({ identity }: { identity: ChatHeaderIdentity }) {
         onClick={event => {
           event.stopPropagation()
 
-          if (identity.profile) {
+          if (identity.profile && !simpleWebapp()) {
             void navigate(
               agentPageHref({ connectionId: identity.connectionId ?? null, profile: identity.profile })
             )

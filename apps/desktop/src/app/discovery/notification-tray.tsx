@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tip } from '@/components/ui/tooltip'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { $firstTimeSplashReopenable, reopenFirstTimeSplash } from '@/store/first-time-splash'
 import {
   $pendingTrayNoticeExperiment,
@@ -100,11 +101,13 @@ export function NotificationBell() {
   // leaves this button, so a dismissal never strands the person without the introduction. A
   // returning user gets the rename splash, a newcomer the first-time one; the two are mutually
   // exclusive, so whichever the ledger can reopen is the one this opens.
-  const openIntroduction = renameReopenable
-    ? reopenRenameSplash
-    : firstTimeReopenable
-      ? reopenFirstTimeSplash
-      : null
+  const openIntroduction = simpleWebapp()
+    ? null
+    : renameReopenable
+      ? reopenRenameSplash
+      : firstTimeReopenable
+        ? reopenFirstTimeSplash
+        : null
 
   const trigger = (
     <button

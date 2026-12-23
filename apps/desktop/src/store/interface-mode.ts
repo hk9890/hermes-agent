@@ -2,6 +2,7 @@ import { atom, computed, type ReadableAtom, type WritableAtom } from 'nanostores
 
 import { createLayoutPersistence, type LayoutScope } from '@/lib/layout-persistence'
 import { type Codec, persistentAtom } from '@/lib/persisted'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { recordIaAction } from '@/store/ia-metrics'
 import type { SidebarRowMeta } from '@/store/layout'
 import { $shellChoice, rendersPortalShell } from '@/store/shell-variant'
@@ -68,7 +69,8 @@ const $interfaceModePreview = atom<InterfaceMode | null>(null)
  *  every reader resolves through, so nothing reads the raw preference by mistake. */
 export const $interfaceMode: ReadableAtom<InterfaceMode> = computed(
   [$interfaceModePreference, $interfaceModePreview],
-  (preference, preview) => preview ?? preference
+  // The simple Webapp has no mode switch: Simple is its one mode, whatever this browser stored.
+  (preference, preview) => (simpleWebapp() ? 'simple' : (preview ?? preference))
 )
 
 /** Show `mode` without storing it, or end the preview (null). */

@@ -1,5 +1,6 @@
 import { atom, computed } from 'nanostores'
 
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { runFreeTierChallenge } from '@/store/free-tier-challenge'
 import { noticesFromWire, setFreeTierNotices } from '@/store/free-tier-notices'
 import { setModeContext } from '@/store/interface-mode'
@@ -93,6 +94,11 @@ export async function refreshFreeTierStatus(
   isCurrent?: () => boolean,
   ownerConnectionId: null | string = activeFreeTierConnectionId()
 ): Promise<FreeTierStatus | null> {
+  // Every free-tier surface stands down while the status is null.
+  if (simpleWebapp()) {
+    return null
+  }
+
   const sequence = ++freeTierRefreshSequence
 
   try {

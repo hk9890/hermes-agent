@@ -9,6 +9,7 @@ import { computed } from 'nanostores'
 
 import { windowPrimaryRowId } from '@/app/gateway/hooks/cloud-primary'
 import type { DesktopUpdateStage } from '@/global'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { $cloudOwnsUpdates, updateTargetFor } from '@/store/cloud-updates'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $activeConnectionId } from '@/store/connections'
@@ -74,6 +75,10 @@ const $otherMachinesBehind = computed(
 export const $updateSignal = computed(
   [$windowUpdateSignal, $otherMachinesBehind],
   (own, machines): null | UpdateSignal => {
+    if (simpleWebapp()) {
+      return null
+    }
+
     if (own || machines.length === 0) {
       return own
     }

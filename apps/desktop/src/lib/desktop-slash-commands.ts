@@ -1,6 +1,7 @@
 import { hyphenatedSlashName, lookupSlashName } from '@hermes/shared/slash'
 
 import { translateNow } from '@/i18n/runtime'
+import { webappShows } from '@/lib/simple-webapp'
 import { peekCachedSlashCompletion } from '@/lib/slash-completion-cache'
 
 import {
@@ -913,6 +914,13 @@ export function isDesktopSlashSuggestionWithOptions(command: string, options: { 
   const normalized = normalizeCommand(command)
 
   if (desktopRetiredSlashNotice(normalized)) {
+    return false
+  }
+
+  if (
+    !isDesktopSlashExtensionCommand(normalized) &&
+    !webappShows('slashSuggestions', canonicalDesktopSlashCommand(normalized))
+  ) {
     return false
   }
 

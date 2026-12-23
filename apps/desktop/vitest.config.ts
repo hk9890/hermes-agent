@@ -34,6 +34,10 @@ export function discoverJsdomTsFiles(desktopRoot = DESKTOP_ROOT): string[] {
   return jsdomFiles.sort()
 }
 
+// This fork serves a reduced Webapp (src/lib/simple-webapp.ts). The upstream tests keep testing the
+// full one; the tests of the reduced one clear the variable.
+const FULL_WEBAPP = { VITE_FULL_WEBAPP: '1' }
+
 export function createUiTestProjects(
   desktopRoot = DESKTOP_ROOT
 ): [TestProjectInlineConfiguration, TestProjectInlineConfiguration] {
@@ -57,7 +61,7 @@ export function createUiTestProjects(
       // development build for the test worker so `act` resolves to a real
       // function, regardless of any ambient NODE_ENV (e.g. a shell that
       // inherited NODE_ENV=production from a desktop launch).
-      env: { NODE_ENV: 'development' },
+      env: { NODE_ENV: 'development', ...FULL_WEBAPP },
       testTimeout: 30_000,
       hookTimeout: 30_000
     }
@@ -76,7 +80,7 @@ export function createUiTestProjects(
       include: ['src/**/*.test.ts'],
       exclude: [...configDefaults.exclude, ...jsdomTsFiles],
       globals: true,
-      env: { NODE_ENV: 'development' },
+      env: { NODE_ENV: 'development', ...FULL_WEBAPP },
       testTimeout: 30_000,
       hookTimeout: 30_000
     }

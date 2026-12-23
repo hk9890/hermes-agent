@@ -7,6 +7,7 @@ import { cloudSignInNoticeId } from '@/lib/cloud-signin-refusal'
 import { errorPageText } from '@/lib/error-page-text'
 import { gatewayRefusalDetail, isOutOfSyncRpcParams } from '@/lib/gateway-rpc'
 import { servedByHermesCloud } from '@/lib/hermes-cloud-host'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { isTimeoutError } from '@/lib/with-timeout'
 import { type ErrorToastCategory, recordFriction } from '@/store/desktop-metrics'
 import { requestBackendRestart, requestRoute } from '@/store/recovery-requests'
@@ -20,6 +21,8 @@ import {
 export type NotificationKind = 'error' | 'warning' | 'info' | 'success'
 
 export interface NotificationAction {
+  /** Leads to a page or a control the simple Webapp does not have: the toast shows there without it. */
+  fullAppOnly?: boolean
   label: string
   onClick: () => void
 }
@@ -163,6 +166,7 @@ const COMPRESSION_MODEL_ROUTE = '/settings?tab=config:model&aux=compression'
 /** One-click recoveries reused by several rules. */
 export const RECOVERY_ACTIONS = {
   openUpdates: (): NotificationAction => ({
+    fullAppOnly: true,
     label: translateNow('notifications.updateHermes'),
     onClick: () => void import('@/store/updates').then(({ openUpdatesWindow }) => openUpdatesWindow())
   }),
@@ -171,22 +175,27 @@ export const RECOVERY_ACTIONS = {
     onClick: () => window.location.reload()
   }),
   restartHermes: (): NotificationAction => ({
+    fullAppOnly: true,
     label: translateNow('notifications.actions.restartHermes'),
     onClick: requestBackendRestart
   }),
   openKeys: (envKey: string): NotificationAction => ({
+    fullAppOnly: true,
     label: translateNow('notifications.actions.openKeys'),
     onClick: () => requestRoute(KEYS_ROUTE(envKey))
   }),
   openGateways: (): NotificationAction => ({
+    fullAppOnly: true,
     label: translateNow('notifications.actions.openGateways'),
     onClick: () => requestRoute(GATEWAY_SETTINGS_ROUTE)
   }),
   openMaintenance: (): NotificationAction => ({
+    fullAppOnly: true,
     label: translateNow('notifications.actions.openMaintenance'),
     onClick: () => requestRoute(MAINTENANCE_ROUTE)
   }),
   openCompressionModel: (): NotificationAction => ({
+    fullAppOnly: true,
     label: translateNow('assistant.thread.errorChooseCompressionModel'),
     onClick: () => requestRoute(COMPRESSION_MODEL_ROUTE)
   })
@@ -492,6 +501,9 @@ export function readableError(
   }
 }
 
+const offeredAction = (action: NotificationAction | undefined): NotificationAction | undefined =>
+  action?.fullAppOnly && simpleWebapp() ? undefined : action
+
 export function notify(input: NotificationInput): string {
   return showNotification(input, input.kind === 'error' ? 'other' : null)
 }
@@ -514,8 +526,8 @@ function showNotification(input: NotificationInput, errorCategory: ErrorToastCat
     title: input.title,
     message: input.message,
     detail: input.detail,
-    action: input.action,
-    secondaryAction: input.secondaryAction,
+    action: offeredAction(input.action),
+    secondaryAction: offeredAction(input.secondaryAction),
     onDismiss: input.onDismiss,
     createdAt: Date.now(),
     placement: input.placement ?? defaultPlacement(kind, input.action),

@@ -32,6 +32,7 @@ import { ArchiveOff } from '@/lib/icons'
 import { isSubmitEnter } from '@/lib/ime'
 import { PROFILE_SWATCHES } from '@/lib/profile-color'
 import { exportSession } from '@/lib/session-export'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { useStoreSelector, useStoresSelector } from '@/lib/use-session-slice'
 import { confirm } from '@/store/confirm'
 import { activeGateway } from '@/store/gateway'
@@ -865,6 +866,7 @@ function useSessionActions({
       />
       <kit.Separator />
       {workItems.map(item => renderActionItem(kit, item))}
+      {!simpleWebapp() && (
       <kit.Sub>
         <kit.SubTrigger disabled={!sessionId || (!portal && !actionScope.ambient)}>
           <Codicon name="folder" size="0.875rem" />
@@ -884,6 +886,7 @@ function useSessionActions({
           )}
         </kit.SubContent>
       </kit.Sub>
+      )}
       {tabItems.length > 0 && (
         <>
           <kit.Separator />

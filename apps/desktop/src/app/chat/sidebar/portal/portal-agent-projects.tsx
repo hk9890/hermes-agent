@@ -20,6 +20,7 @@ import { useI18n } from '@/i18n'
 import { hostHas } from '@/lib/host-capabilities'
 import { ChevronRight, MoreVertical, Pencil, Plus, Trash2 } from '@/lib/icons'
 import { isSubmitEnter } from '@/lib/ime'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { useStoreSelector } from '@/lib/use-session-slice'
 import { cn } from '@/lib/utils'
 import { agentSidebarKey, type AgentSidebarOwner } from '@/store/agent-sidebar-preferences'
@@ -970,7 +971,7 @@ export function PortalAgentProjects({
   const entry = agentPortalProjectsFor(allProjects, owner)
   const backendSupported = ownerSupportsProjectMembership(owner, undefined, backendSupport)
   const legacyCandidates = legacyPortalProjectImportCandidates(entry, backendSupported)
-  const showImportBanner = !searching && legacyCandidates.length > 0 && !importDismissed[ownerKey]
+  const showImportBanner = !simpleWebapp() && !searching && legacyCandidates.length > 0 && !importDismissed[ownerKey]
   const isImporting = Boolean(importing[ownerKey])
   const worktreeTagsByProject = new Map<string, PortalWorktreeTags>()
 

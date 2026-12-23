@@ -11,6 +11,7 @@ import { useMediaQuery } from '@/hooks/use-media-query'
 import { useI18n } from '@/i18n'
 import { Check, Eye, EyeOff, Info, MoreVertical, Plus } from '@/lib/icons'
 import { qualifiedAgentLabel } from '@/lib/machine-label'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { TOUCH_POINTER_QUERY } from '@/lib/touch-interaction'
 import { agentSidebarKey, setSidebarAgentHidden } from '@/store/agent-sidebar-preferences'
 import { recordAction } from '@/store/desktop-metrics'
@@ -100,6 +101,7 @@ function PortalAgentMenuItems({
   ).length
   const showRetryImport = legacyCount > 0 && Boolean(importDismissed[ownerKey])
   const botMode = useBotModeLoaded()
+  const simple = simpleWebapp()
   const touchPointer = useMediaQuery(TOUCH_POINTER_QUERY)
 
   return (
@@ -125,15 +127,19 @@ function PortalAgentMenuItems({
           {c.newChat}
         </kit.Item>
       )}
-      <kit.Item disabled={pending} onSelect={onOpen}>
-        <FigmaAgentIcon className="portal-agent-menu-icon" color="transparent" variant="outline" />
-        {c.manageAgent}
-      </kit.Item>
-      <kit.Item onSelect={() => openPortalCreateProjectDialog({ agentLabel: agent.label, owner })}>
-        <Codicon aria-hidden name="folder" size="1rem" />
-        New project
-      </kit.Item>
-      {showRetryImport && (
+      {!simple && (
+        <>
+          <kit.Item disabled={pending} onSelect={onOpen}>
+            <FigmaAgentIcon className="portal-agent-menu-icon" color="transparent" variant="outline" />
+            {c.manageAgent}
+          </kit.Item>
+          <kit.Item onSelect={() => openPortalCreateProjectDialog({ agentLabel: agent.label, owner })}>
+            <Codicon aria-hidden name="folder" size="1rem" />
+            New project
+          </kit.Item>
+        </>
+      )}
+      {showRetryImport && !simple && (
         <kit.Item
           onSelect={() => {
             resetPortalProjectImportDismissed(owner)
@@ -150,10 +156,12 @@ function PortalAgentMenuItems({
           {t.sidebar.row.newWindow}
         </kit.Item>
       )}
-      <kit.Item onSelect={() => void runExportProfileFlow(owner.profile, { connectionId: owner.connectionId })}>
-        <Codicon aria-hidden name="cloud-upload" size="1rem" />
-        {t.profiles.exportProfile}
-      </kit.Item>
+      {!simple && (
+        <kit.Item onSelect={() => void runExportProfileFlow(owner.profile, { connectionId: owner.connectionId })}>
+          <Codicon aria-hidden name="cloud-upload" size="1rem" />
+          {t.profiles.exportProfile}
+        </kit.Item>
+      )}
       {botMode && <PortalBotAgentItems agent={agent} kit={kit} />}
       {onMove && (
         <>

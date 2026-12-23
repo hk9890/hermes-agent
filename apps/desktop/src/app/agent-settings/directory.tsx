@@ -14,6 +14,7 @@ import { SearchField } from '@/components/ui/search-field'
 import { useI18n } from '@/i18n'
 import { ChevronDown } from '@/lib/icons'
 import { qualifiedAgentLabel } from '@/lib/machine-label'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { $lastRoster } from '@/plugins/hermes-bots/data'
 import { useBots } from '@/plugins/hermes-bots/i18n'
 import type { RosterRow } from '@/plugins/hermes-bots/types'
@@ -28,6 +29,7 @@ import { $profiles, refreshProfiles } from '@/store/profile'
 import { agentRosterRow, type AgentSectionBlock, useAgentSections } from '../chat/sidebar/agent-sections'
 import { AgentSectionSubmenu, CONTEXT_AGENT_MENU_KIT } from '../chat/sidebar/portal/portal-bot-agent-items'
 import { useBotModeLoaded } from '../chat/sidebar/simplified-bot-chat-row'
+import { startSimplifiedAgentSession } from '../chat/sidebar/simplified-new-session-model'
 import { useFleetRoster } from '../chat/sidebar/use-fleet-roster'
 import { type SimplifiedAgent, useSimplifiedAgents, useSimplifiedOwner } from '../chat/sidebar/use-simplified-agents'
 import { usePageFrameCopy } from '../overlays/page-frame-copy'
@@ -189,7 +191,8 @@ interface AgentDirectoryGridProps extends Omit<AgentRowsProps, 'selected'> {
 
 /** Full-page Agents card grid (Figma 2663:15013): 2-column surface with 50px orbs, machine subtitle,
  *  plain "Default · " prefix, and trailing chevron. */
-function AgentDirectoryGrid({ agents, isDefault, onNewSection }: AgentDirectoryGridProps) {
+function AgentDirectoryGrid({ agents, isDefault, ...props }: AgentDirectoryGridProps) {
+  const onNewSection = simpleWebapp() ? undefined : props.onNewSection
   const { t } = useI18n()
   const navigate = useNavigate()
   const { search } = useLocation()
@@ -207,7 +210,9 @@ function AgentDirectoryGrid({ agents, isDefault, onNewSection }: AgentDirectoryG
               className="agent-directory-card"
               draggable={onNewSection ? true : undefined}
               key={agent.id}
-              onClick={() => navigate(agentTabHref(agent, search))}
+              onClick={() =>
+                simpleWebapp() ? startSimplifiedAgentSession(agent) : navigate(agentTabHref(agent, search))
+              }
               onDragStart={
                 onNewSection
                   ? event => {
@@ -380,7 +385,7 @@ export function AgentDirectory({ onClose }: { onClose: () => void }) {
   const { agents, isDefault, failed, retry } = useAgentRoster()
   const sectionsOf = useAgentSections()
 
-  const headerActions = (
+  const headerActions = simpleWebapp() ? null : (
     <div className="flex flex-wrap items-center gap-3">
       <NewSectionButton />
       <Button
@@ -448,6 +453,7 @@ export function AgentDirectory({ onClose }: { onClose: () => void }) {
               <AgentDirectoryGrid agents={visible} isDefault={isDefault} />
             )}
           </PageSection>
+          {!simpleWebapp() && (
           <PageSection title="All agents">
             <PageCard>
               <div className="agent-directory-shared-row">
@@ -465,6 +471,7 @@ export function AgentDirectory({ onClose }: { onClose: () => void }) {
               </div>
             </PageCard>
           </PageSection>
+          )}
         </div>
       </div>
     </Panel>

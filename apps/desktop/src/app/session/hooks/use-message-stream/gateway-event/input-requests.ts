@@ -117,6 +117,7 @@ function approvalTimeoutNotice(approval: ApprovalRequest) {
     action: notGranted
       ? undefined
       : {
+          fullAppOnly: true,
           label: translateNow('assistant.approval.openSafetySettings'),
           onClick: () => requestRoute(SAFETY_SETTINGS_ROUTE)
         },

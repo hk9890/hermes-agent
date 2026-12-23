@@ -8,6 +8,7 @@ import { LanguageSwitcher } from '@/components/language-switcher'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
+import { webappShows } from '@/lib/simple-webapp'
 import { $chatTextScale, CHAT_TEXT_SCALE_PRESETS, setChatTextScale } from '@/store/chat-text-scale'
 import { $composerAutopredict, setComposerAutopredict } from '@/store/composer-autopredict'
 import { $edgeHoverReveal, setEdgeHoverReveal } from '@/store/edge-hover-reveal'
@@ -157,6 +158,7 @@ export function AppearanceOverview({ advanced, search }: AppearanceOverviewProps
             />
             {/* The one tips switch (Advanced repeats neither half): it answers both settings'
                 deep links and keeps the spent-tip reset. */}
+            {webappShows('settingRows', ids.tips) && (
             <div id={settingElementId(ids.tours)}>
               <ToggleRow
                 below={
@@ -176,6 +178,7 @@ export function AppearanceOverview({ advanced, search }: AppearanceOverviewProps
                 }}
               />
             </div>
+            )}
             <ToggleRow
               below={
                 !ownsArtwork && (

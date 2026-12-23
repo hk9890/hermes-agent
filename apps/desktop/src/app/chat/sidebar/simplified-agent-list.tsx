@@ -10,6 +10,7 @@ import { Tip } from '@/components/ui/tooltip'
 import type { SessionInfo } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { Plus } from '@/lib/icons'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { $hiddenSidebarAgents, $sidebarAgentScroll } from '@/store/agent-sidebar-preferences'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $activeConnectionId, selectConnection } from '@/store/connections'
@@ -307,7 +308,7 @@ export function SimplifiedAgentList(props: SimplifiedAgentListProps) {
         action={
           <>
             {props.headerAction}
-            {!rowsShown && offers.length > 0 && <NewAgentFallback offers={offers} onPick={setCreating} />}
+            {!rowsShown && offers.length > 0 && !simpleWebapp() && <NewAgentFallback offers={offers} onPick={setCreating} />}
           </>
         }
         count={listed}

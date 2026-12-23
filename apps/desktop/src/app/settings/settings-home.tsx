@@ -28,6 +28,7 @@ import {
 import type { IconComponent } from '@/lib/icons'
 import { IS_MAC } from '@/lib/keybinds/combo'
 import { Codecs, persistentAtom } from '@/lib/persisted'
+import { simpleWebapp, webappShows } from '@/lib/simple-webapp'
 import { openCommandPalettePage } from '@/store/command-palette'
 import { $activeConnectionId } from '@/store/connections'
 import { $activeGatewayProfile } from '@/store/profile'
@@ -44,6 +45,7 @@ import { redesignSettingsLabels } from './redesign-navigation'
 import { redesignNavigationCopy } from './redesign-navigation-copy'
 import { SettingsGroup } from './settings-card'
 import { type SettingsHomeRowId, useSettingsHomeCopy } from './settings-home-copy'
+import { WebappSignOut } from './webapp-sign-out'
 
 /** The one-time "these settings apply to every agent" note stays dismissed across launches. */
 export const $settingsHomeBannerDismissed = persistentAtom(
@@ -133,7 +135,9 @@ export function SettingsHome() {
   const copy = useSettingsHomeCopy()
   const labels = redesignSettingsLabels(t, redesignNavigationCopy(locale))
   const editorCopy = useAgentSettingsEditorCopy()
-  const dismissed = useStore($settingsHomeBannerDismissed)
+  // Its banner and its link lead to the settings of one agent.
+  const simple = simpleWebapp()
+  const dismissed = useStore($settingsHomeBannerDismissed) || simple
   const activeConnectionId = useStore($activeConnectionId)
   const activeProfile = useStore($activeGatewayProfile)
   const pluginEntries = usePluginSettingsEntries()
@@ -302,10 +306,14 @@ export function SettingsHome() {
     }
   ]
 
+  const shownSections = sections
+    .map(section => ({ ...section, rows: section.rows.filter(row => webappShows('settingsHome', row.id)) }))
+    .filter(section => section.rows.length > 0)
+
   const description: ReactNode = (
     <span className="settings-home-description">
       <span>{dismissed ? copy.description.dismissed : copy.description.firstVisit}</span>
-      {dismissed && (
+      {dismissed && !simple && (
         <button
           className="settings-home-header-link"
           data-slot="settings-home-agent-settings-link"
@@ -356,7 +364,7 @@ export function SettingsHome() {
               </div>
             </section>
           )}
-          {sections.map(section => (
+          {shownSections.map(section => (
             <SettingsGroup description={section.description} key={section.id} title={section.title}>
               <PageCard className="global-settings-card">
                 {section.rows.map((row, index) => (
@@ -365,6 +373,7 @@ export function SettingsHome() {
               </PageCard>
             </SettingsGroup>
           ))}
+          <WebappSignOut />
         </div>
       </SettingsContent>
     </>

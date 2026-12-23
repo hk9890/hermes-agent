@@ -1,5 +1,6 @@
 import { useStore } from '@nanostores/react'
 
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { $newVersionNoticeShown } from '@/store/new-version'
 
 import { DeveloperViewOffer } from './developer-view-offer'
@@ -28,7 +29,11 @@ export function ChatDiscovery({ primary, routedSessionId }: ChatDiscoveryProps) 
   return (
     <>
       <HeldExchange primary routed={Boolean(routedSessionId)} />
-      {updateReady && routedSessionId ? <UpdateReadyNotice /> : <DeveloperViewOffer sessionId={routedSessionId} />}
+      {updateReady && routedSessionId ? (
+        <UpdateReadyNotice />
+      ) : (
+        !simpleWebapp() && <DeveloperViewOffer sessionId={routedSessionId} />
+      )}
     </>
   )
 }

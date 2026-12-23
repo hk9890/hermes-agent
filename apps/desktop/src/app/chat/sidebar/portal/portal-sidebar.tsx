@@ -17,6 +17,7 @@ import { Sidebar, SidebarContent } from '@/components/ui/sidebar'
 import type { SessionInfo } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { forkParentId } from '@/lib/session-branch-tree'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { useStoreSelector } from '@/lib/use-session-slice'
 import {
   $portalAgentChatOrder,
@@ -970,7 +971,7 @@ export function PortalSidebar(props: ComponentProps<typeof ChatSidebar>) {
             {t.errors.genericFailure}
           </p>
         )}
-        {botModeLoaded ? <BotModeGroupChats query={query}>{sections}</BotModeGroupChats> : sections()}
+        {botModeLoaded && !simpleWebapp() ? <BotModeGroupChats query={query}>{sections}</BotModeGroupChats> : sections()}
         <PortalSidebarListStates
           empty={!searching && settled}
           error={Boolean(error)}
@@ -985,8 +986,12 @@ export function PortalSidebar(props: ComponentProps<typeof ChatSidebar>) {
       {botModeLoaded && <PortalBotAgentDialogs />}
       {/* One mount for the whole app. The header of WorktreeDialog tells why. */}
       <WorktreeDialog />
-      <CreateAccountCard />
-      <UsageStatsCard />
+      {!simpleWebapp() && (
+        <>
+          <CreateAccountCard />
+          <UsageStatsCard />
+        </>
+      )}
       <PortalSidebarLiveRegion sessions={all} />
       <PortalSubagentPopoverHost />
     </Sidebar>

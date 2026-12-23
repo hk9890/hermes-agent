@@ -16,9 +16,10 @@
  */
 import { atom } from 'nanostores'
 
-import { INBOX_ROUTE } from '@/app/routes'
+import { CRON_ROUTE, INBOX_ROUTE } from '@/app/routes'
 import { translateNow } from '@/i18n'
 import { isMissingRpcMethod } from '@/lib/gateway-rpc'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { $activeConnectionId } from '@/store/connections'
 import { requestGatewayForAgent } from '@/store/gateway'
 import { recordIaAction } from '@/store/ia-metrics'
@@ -134,7 +135,7 @@ function announce(fresh: InboxItem[]): void {
   // Global: a cron result belongs to no open chat. Fires only while Hermes is
   // in the background; a click lands on the Inbox page via the activate path.
   dispatchNativeNotification({
-    activate: INBOX_ROUTE,
+    activate: simpleWebapp() ? CRON_ROUTE : INBOX_ROUTE,
     body,
     global: true,
     kind: 'inbox',

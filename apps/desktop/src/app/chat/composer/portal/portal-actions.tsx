@@ -6,6 +6,7 @@ import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { hostHas } from '@/lib/host-capabilities'
 import { AudioLines, iconSize, Layers3, Square } from '@/lib/icons'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { cn } from '@/lib/utils'
 import { recordAction } from '@/store/desktop-metrics'
 
@@ -146,7 +147,7 @@ export function PortalPrimaryActions({
             <Square className={cn('fill-current', iconSize.sm)} />
           </Button>
         </Tip>
-      ) : hasComposerPayload ? (
+      ) : hasComposerPayload || simpleWebapp() ? (
         <Tip
           delayDuration={PORTAL_TIP_DELAY}
           hoverable

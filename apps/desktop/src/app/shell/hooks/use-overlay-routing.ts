@@ -12,6 +12,7 @@ import {
   STARMAP_ROUTE
 } from '@/app/routes'
 import { commandCenterRedirectTarget } from '@/app/settings/command-center-redirect'
+import { outsideSimpleWebapp } from '@/lib/simple-webapp'
 import { usePortalShell } from '@/store/shell-variant'
 
 const SECTIONS = ['sessions', 'system', 'usage'] as const
@@ -40,7 +41,10 @@ export function useOverlayRouting() {
   const navigate = useNavigate()
   const portal = usePortalShell()
 
-  const currentView = appViewForPath(location.pathname)
+  const routeView = appViewForPath(location.pathname)
+  // A link to a page the simple Webapp does not have: the chat shows, and the effect below leaves the route.
+  const outside = outsideSimpleWebapp(routeView, location.search)
+  const currentView = outside ? 'chat' : routeView
   const settingsOpen = currentView === 'settings'
   const commandCenterOpen = currentView === 'command-center'
   const agentsOpen = currentView === 'agents'
@@ -60,6 +64,12 @@ export function useOverlayRouting() {
 
   // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
   useEffect(() => {
+    if (outside) {
+      void navigate(lastRouteRef.current?.path ?? NEW_CHAT_ROUTE, { replace: true })
+
+      return
+    }
+
     const last = lastRouteRef.current
 
     if (last && last.view !== currentView && !closingRef.current) {
@@ -68,7 +78,7 @@ export function useOverlayRouting() {
 
     closingRef.current = false
     lastRouteRef.current = { path: `${location.pathname}${location.search}${location.hash}`, view: currentView }
-  }, [currentView, location.hash, location.pathname, location.search])
+  }, [currentView, location.hash, location.pathname, location.search, navigate, outside])
 
   const commandCenterInitialSection = useMemo<CommandCenterSection | undefined>(
     () => SECTIONS.find(value => value === new URLSearchParams(location.search).get('section')),

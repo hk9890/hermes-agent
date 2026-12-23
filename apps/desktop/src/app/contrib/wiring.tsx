@@ -32,6 +32,7 @@ import { getLatestSessionMessages } from '@/hermes'
 import { translateNow } from '@/i18n'
 import { type ChatMessage, chatMessageText } from '@/lib/chat-messages'
 import { isMessagingSource } from '@/lib/session-source'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { clearAgentPluginRestartsForConnectionSwitch } from '@/store/agent-plugin-restart'
 import { $billingSettingsRequest } from '@/store/billing-block'
 import { $desktopBoot } from '@/store/boot'
@@ -1345,7 +1346,7 @@ export function ContribWiring({ children }: { children: ReactNode }) {
           ownerConnectionId={activeConnectionId || undefined}
           profile={activeGatewayProfile}
         />
-        <UpdatesOverlay />
+        {!simpleWebapp() && <UpdatesOverlay />}
         <GatewayConnectingOverlay />
         <StartupOverlay />
         <UpdateHoldOverlay />
@@ -1448,12 +1449,12 @@ export function ContribWiring({ children }: { children: ReactNode }) {
 
         {/* Petdex floating mascot — renders nothing unless installed + enabled.
           Never in the HUD: that window is the chat bar and nothing else. */}
-        {!isHudWindow() && !isBrowserWindow() && <FloatingPet />}
+        {!isHudWindow() && !isBrowserWindow() && !simpleWebapp() && <FloatingPet />}
 
         {/* In-app tips. Renders nothing until the app is quiet and has something
           to point at, and nothing at all once they're off or all retired. The
           HUD and browser windows have none of the surfaces a tip talks about. */}
-        {!isHudWindow() && !isBrowserWindow() && <TipHost />}
+        {!isHudWindow() && !isBrowserWindow() && !simpleWebapp() && <TipHost />}
       </ContribWiringContext.Provider>
     </StableNavigateContext>
   )

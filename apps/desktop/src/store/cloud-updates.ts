@@ -13,6 +13,7 @@ import { computed } from 'nanostores'
 
 import type { HermesConnection } from '@/global'
 import { servedByHermesCloud } from '@/lib/hermes-cloud-host'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import type { UpdateTarget } from '@/lib/update-copy'
 import { $connection } from '@/store/session'
 
@@ -23,7 +24,7 @@ export function connectedToHermesCloud(connection: HermesConnection | null): boo
 
 /** Whether Hermes Cloud owns updates for `target` under `connection`. */
 export function cloudOwnsUpdates(target: UpdateTarget, connection: HermesConnection | null = $connection.get()): boolean {
-  return servedByHermesCloud() || (target === 'backend' && connectedToHermesCloud(connection))
+  return servedByHermesCloud() || simpleWebapp() || (target === 'backend' && connectedToHermesCloud(connection))
 }
 
 /**

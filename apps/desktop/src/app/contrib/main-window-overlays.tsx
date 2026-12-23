@@ -5,6 +5,7 @@ import { FreeTierSignInDialog } from '@/components/free-tier/sign-in-dialog'
 import { DesktopOnboardingOverlay } from '@/components/onboarding'
 import { OnboardingEnd } from '@/components/onboarding/onboarding-end'
 import { SharedMetricsConsentDialog } from '@/components/shared-metrics/consent-dialog'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { isAuxiliaryWindow } from '@/store/windows'
 
 type MainWindowOverlaysProps = Pick<
@@ -21,7 +22,7 @@ export function MainWindowOverlays({
   onSelectModel,
   onCompleted
 }: MainWindowOverlaysProps) {
-  if (isAuxiliaryWindow()) {
+  if (isAuxiliaryWindow() || simpleWebapp()) {
     return null
   }
 

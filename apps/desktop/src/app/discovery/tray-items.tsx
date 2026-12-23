@@ -11,6 +11,7 @@ import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { openExternalLink } from '@/lib/external-link'
 import { X } from '@/lib/icons'
+import { webappShows } from '@/lib/simple-webapp'
 import { $backendUpdateWait } from '@/store/backend-update-wait'
 import { $checkInReopenable, reopenCheckIn } from '@/store/check-in'
 import { $cronJobs } from '@/store/cron'
@@ -543,4 +544,4 @@ export const TRAY_ITEMS: readonly TrayItemDefinition[] = [
   { id: 'mobile-app', $state: $mobileAppItem, Card: MobileAppCard, keepWhileAbsent: true }
 ]
 
-export const notificationTray = createNotificationTray(TRAY_ITEMS)
+export const notificationTray = createNotificationTray(TRAY_ITEMS.filter(item => webappShows('tray', item.id)))

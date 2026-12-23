@@ -11,6 +11,7 @@ import { FileTypeIcon } from '@/components/ui/file-type-icon'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { displayPath } from '@/lib/display-path'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { cn } from '@/lib/utils'
 import { openReviewForPath, revealReview } from '@/store/review'
 
@@ -37,7 +38,8 @@ export const ChangedFilesCard: FC<{ parts: readonly unknown[] }> = ({ parts }) =
   const scopeCwd = view.kind === 'primary' ? null : viewCwd || null
   const composerScope = useComposerScope()
 
-  if (files.length === 0) {
+  // Every row leads to the Review pane.
+  if (files.length === 0 || simpleWebapp()) {
     return null
   }
 

@@ -1,5 +1,6 @@
 import { getConfigIssues } from '@/hermes'
 import { translateNow } from '@/i18n'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { $activeConnectionId } from '@/store/connections'
 import { dismissNotification, notify, RECOVERY_ACTIONS } from '@/store/notifications'
 import { $activeGatewayProfile } from '@/store/profile'
@@ -33,6 +34,10 @@ function dismissWarning() {
 }
 
 export async function warnIfConfigIssues(): Promise<boolean> {
+  if (simpleWebapp()) {
+    return false
+  }
+
   const check = ++latestCheck
   const owner = currentOwner()
   let issues

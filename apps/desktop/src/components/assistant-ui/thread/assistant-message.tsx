@@ -89,6 +89,7 @@ import {
   XIcon
 } from '@/lib/icons'
 import { extractPreviewTargets } from '@/lib/preview-targets'
+import { simpleWebapp, webappShows } from '@/lib/simple-webapp'
 import { markAssistantIdSpoken } from '@/lib/spoken-reply'
 import { $touchPointer } from '@/lib/touch-interaction'
 import { useEnterAnimation } from '@/lib/use-enter-animation'
@@ -1399,6 +1400,10 @@ const ErrorActionControl: FC<{
   const remote = useOwnerRemote()
   const link = variant === 'link'
 
+  if (!webappShows('errorActions', action)) {
+    return null
+  }
+
   return ERROR_ACTION_RENDERERS[action]({
     // Nous DS Button (portal /ds/components/button): the one action is `secondary`,
     // the optional second one is `ghost`.
@@ -1610,7 +1615,7 @@ const AssistantActionBar: FC<MessageActionProps & { durationS?: number }> = ({
           {fullResponseAvailable && (
             <CopyButton appearance="icon" buttonSize="icon" label={copy.copyFullResponse} text={getFullResponseText} />
           )}
-          <ReadAloudButton action={readAloud} />
+          {!simpleWebapp() && <ReadAloudButton action={readAloud} />}
           <TooltipIconButton disabled={reloadDisabled} onClick={reload} tooltip={copy.refresh}>
             <RefreshCwIcon className="size-3.5" />
           </TooltipIconButton>
@@ -1640,13 +1645,14 @@ const AssistantActionBar: FC<MessageActionProps & { durationS?: number }> = ({
                       text={getFullResponseText}
                     />
                   )}
-                  {renderActionItem(kit, {
-                    iconNode: <AudioLines className="size-3.5" />,
-                    key: 'read-aloud',
-                    label: readAloud.menuLabel,
-                    onSelect: () => readAloud.onActivate(),
-                    disabled: readAloud.disabled
-                  })}
+                  {!simpleWebapp() &&
+                    renderActionItem(kit, {
+                      iconNode: <AudioLines className="size-3.5" />,
+                      key: 'read-aloud',
+                      label: readAloud.menuLabel,
+                      onSelect: () => readAloud.onActivate(),
+                      disabled: readAloud.disabled
+                    })}
                   {renderActionItem(kit, {
                     iconNode: <RefreshCwIcon className="size-3.5" />,
                     key: 'refresh',

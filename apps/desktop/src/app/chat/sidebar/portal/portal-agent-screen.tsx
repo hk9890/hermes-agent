@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { RowButton } from '@/components/ui/row-button'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { $lastRoster, botSelectionKey } from '@/plugins/hermes-bots/data'
 import { botsText, useBots } from '@/plugins/hermes-bots/i18n'
 import { displayRequest, type DisplayThumbnail } from '@/plugins/hermes-bots/screen-connection'
@@ -93,7 +94,7 @@ export function AgentScreenRow({ agent }: { agent: SimplifiedAgent }) {
 
   // The row and its preview card are one component that exists only while the screen runs, so a
   // card left open when the screen stops is gone with it, not waiting for the next run.
-  return mark ? <LiveScreenRow mark={mark} screen={screen} /> : null
+  return mark && !simpleWebapp() ? <LiveScreenRow mark={mark} screen={screen} /> : null
 }
 
 function LiveScreenRow({ mark, screen }: { mark: 'needs-input' | 'working'; screen: AgentScreen }) {
@@ -252,7 +253,7 @@ function useLastScreengrab(bot: RosterRow, running: boolean): null | string {
 export function OverviewAgentScreen({ connectionId, profile }: { connectionId: null | string; profile: string }) {
   const botMode = useBotModeLoaded()
 
-  if (!botMode) {
+  if (!botMode || simpleWebapp()) {
     return null
   }
 
