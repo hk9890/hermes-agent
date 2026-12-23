@@ -138,7 +138,6 @@ const KEPT = {
     '/memory',
     '/new',
     '/palette',
-    '/pause',
     '/personality',
     '/plan',
     '/queue',

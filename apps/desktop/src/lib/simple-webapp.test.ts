@@ -50,7 +50,16 @@ describe('outside the simple Webapp', () => {
 
 describe('the simple Webapp', () => {
   it('hides an entry that no list names', () => {
-    for (const list of ['errorActions', 'keybinds', 'palette', 'plugins', 'rail', 'settingRows', 'tray', 'views'] as const) {
+    for (const list of [
+      'errorActions',
+      'keybinds',
+      'palette',
+      'plugins',
+      'rail',
+      'settingRows',
+      'tray',
+      'views'
+    ] as const) {
       expect(webappShows(list, 'a-new-upstream-entry')).toBe(false)
     }
 
@@ -105,7 +114,10 @@ describe('the simple Webapp', () => {
 
   it('resolves the chat, artifact and preview panes only', () => {
     const dispose = registry.registerMany(
-      ['files', 'preview-tile:a', 'review', 'session-tile:a', 'terminal', 'workspace'].map(id => ({ area: 'panes', id }))
+      ['files', 'preview-tile:a', 'review', 'session-tile:a', 'terminal', 'workspace'].map(id => ({
+        area: 'panes',
+        id
+      }))
     )
 
     expect(registry.getArea('panes').map(pane => pane.id)).toEqual(['preview-tile:a', 'session-tile:a', 'workspace'])
@@ -143,7 +155,12 @@ describe('the simple Webapp', () => {
 
   it('keeps a toast and drops the button that leads to a removed page', () => {
     $notifications.set([])
-    notify({ action: RECOVERY_ACTIONS.openGateways(), kind: 'warning', message: 'm', secondaryAction: RECOVERY_ACTIONS.reload() })
+    notify({
+      action: RECOVERY_ACTIONS.openGateways(),
+      kind: 'warning',
+      message: 'm',
+      secondaryAction: RECOVERY_ACTIONS.reload()
+    })
 
     const [toast] = $notifications.get()
 

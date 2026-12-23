@@ -80,7 +80,7 @@ export function PortalComposerBelowCard({
       {approvalsOff && (
         <div className="portal-composer-approvals" data-slot="portal-composer-simple-row">
           {simpleWebapp() ? (
-            <span className="portal-approvals-off pointer-events-none flex items-center gap-1 rounded-md px-2 text-xs">
+            <span className="portal-approvals-off pointer-events-none flex items-center gap-1 px-2">
               <AlertTriangle className="size-3 shrink-0" />
               {approvalsOffLabel}
             </span>
