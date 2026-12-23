@@ -20,6 +20,7 @@ import {
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
 import { Monitor } from '@/lib/icons'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { ensureBotMetadata, ensureBotProfile } from '@/plugins/hermes-bots/canonical-chat'
 import { $botMeta, saveBotMeta } from '@/plugins/hermes-bots/data'
 import { openGroupChat } from '@/plugins/hermes-bots/group-chat-view'
@@ -179,6 +180,8 @@ export function PortalBotAgentItems({ agent, kit }: { agent: SimplifiedAgent; ki
         <Codicon aria-hidden name="pin" size="1rem" />
         <span>{pinned ? b.bot.unpin : b.bot.pinToTop}</span>
       </kit.Item>
+      {!simpleWebapp() && (
+      <>
       <kit.Item
         onSelect={() =>
           void ensureBotProfile(bot)
@@ -212,6 +215,8 @@ export function PortalBotAgentItems({ agent, kit }: { agent: SimplifiedAgent; ki
       >
         {b.screen.autoOpenMenu}
       </kit.CheckboxItem>
+      </>
+      )}
       <kit.CheckboxItem
         checked={activityToasts}
         className="portal-agent-menu-setting"

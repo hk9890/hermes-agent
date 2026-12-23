@@ -16,6 +16,7 @@ import { hostHas } from '@/lib/host-capabilities'
 import { Archive, ArchiveOff, FolderOpen, Loader2, Trash2 } from '@/lib/icons'
 import { purgeInFlightTurnJournals } from '@/lib/inflight-turn-journal'
 import { formatCombo } from '@/lib/keybinds/combo'
+import { webappShows } from '@/lib/simple-webapp'
 import { forgetArchivedSession } from '@/store/archive-undo'
 import { confirm } from '@/store/confirm'
 import { bindingsFor } from '@/store/keybinds'
@@ -308,7 +309,7 @@ function ArchivedSessionsSettings({ includeDefaultDirectory }: { includeDefaultD
             </>
           )}
         </SettingsGroup>
-        {includeDefaultDirectory && redesign && (
+        {includeDefaultDirectory && redesign && webappShows('settingsSubpages', 'sessions:default-directory') && (
           <SettingsGroup title={pages.newSessions}>
             <SettingsCard>
               <DefaultProjectDirSetting compact />

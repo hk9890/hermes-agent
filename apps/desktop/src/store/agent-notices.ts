@@ -1,3 +1,4 @@
+import { simpleWebapp } from '@/lib/simple-webapp'
 import type { NativeNotificationInput } from '@/store/native-notifications'
 import { dismissNotification, type NotificationInput, type NotificationKind, notify } from '@/store/notifications'
 
@@ -227,7 +228,8 @@ export function splitMeta(text: string): [primary: string, meta: string | undefi
 export function showAgentNotice(payload: AgentNoticePayload | undefined, owner?: NoticeOwner): void {
   const toast = noticeToToast(payload)
 
-  if (!toast) {
+  // The credits notices belong to the Nous account, which the simple Webapp does not show.
+  if (!toast || (simpleWebapp() && payload?.key?.startsWith('credits.'))) {
     return
   }
 

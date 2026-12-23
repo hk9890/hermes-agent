@@ -21,6 +21,7 @@ import { chatAgentCount, resolveChatAgent } from '@/lib/chat-agent-identity'
 import type { ChatHeaderIdentity } from '@/lib/chat-header-identity'
 import { NEW_SESSION_TITLE, sessionTitle } from '@/lib/chat-runtime'
 import { $simpleChatChipHosts, simpleChatChipHostId } from '@/lib/simple-chat-chip-host'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { useStoreSelector } from '@/lib/use-session-slice'
 import { $chatAgentChipCompact } from '@/store/chat-agent-chip'
 import { $activeConnectionId } from '@/store/connections'
@@ -106,6 +107,13 @@ function ChatIdentityChipMenu({ identity, inBand }: ChipMenuProps) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   const openAgent = () => {
+    // The simple Webapp has no agent page: a click opens the chip's own menu.
+    if (simpleWebapp()) {
+      setMenuOpen(true)
+
+      return
+    }
+
     if (!identity.profile) {
       return
     }

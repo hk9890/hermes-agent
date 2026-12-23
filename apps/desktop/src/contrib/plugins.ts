@@ -13,6 +13,8 @@
  *    — the agent's/user's doors, watched + hot-reloaded by the runtime loader.
  */
 
+import { simpleWebapp, webappShows } from '@/lib/simple-webapp'
+
 import { trackGatewayEventDisposers } from './events'
 import { createPluginContext, declaredCapabilities, type HermesPlugin } from './plugin'
 import { pluginActive, publishPlugin } from './plugins-store'
@@ -39,6 +41,10 @@ export function discoverBundledPlugins(): void {
     if (!plugin?.id || typeof plugin.register !== 'function') {
       console.warn(`[plugins] ${path} has no valid default HermesPlugin export — skipped`)
 
+      continue
+    }
+
+    if (!webappShows('plugins', plugin.id)) {
       continue
     }
 
@@ -87,5 +93,7 @@ export function discoverBundledPlugins(): void {
 
   // The SELF-MAINTAINING disk door (fs-watched hot reloads, slow folder
   // reconciliation) — the runtime loader pipeline's real, shipping consumer.
-  watchRuntimePlugins()
+  if (!simpleWebapp()) {
+    watchRuntimePlugins()
+  }
 }

@@ -11,6 +11,7 @@ import { $registryVersion, registry } from '@/contrib/registry'
 import type { Contribution } from '@/contrib/types'
 import { hostHas } from '@/lib/host-capabilities'
 import { isMacPlatform } from '@/lib/platform'
+import { webappShows } from '@/lib/simple-webapp'
 
 import { inChromiumAppWindow } from './app-window'
 
@@ -454,7 +455,7 @@ export function declareKeybindAvailability(id: string, $available: ReadableAtom<
 }
 
 export function keybindActionAvailable(id: string): boolean {
-  return availability.get(id)?.get() ?? true
+  return webappShows('keybinds', id) && (availability.get(id)?.get() ?? true)
 }
 
 /** The actions this window offers right now: what the shortcut map lists. */

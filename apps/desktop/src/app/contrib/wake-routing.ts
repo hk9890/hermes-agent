@@ -1,6 +1,7 @@
 import { LOCAL_CONNECTION_ID } from '@hermes/shared'
 import { useEffect } from 'react'
 
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { activateWakeIndicator } from '@/lib/wake-indicator'
 import { playWakeSound } from '@/lib/wake-sound'
 import { requestVoiceConversationStart } from '@/store/composer'
@@ -111,7 +112,7 @@ export function useWakeWordAutoArm(gatewayState: string): void {
       $gatewaySwitching.listen(on => {
         if (on) {
           releaseWakeForConnectionSwitch()
-        } else {
+        } else if (!simpleWebapp()) {
           void armWakeWord()
         }
       }),
@@ -119,7 +120,7 @@ export function useWakeWordAutoArm(gatewayState: string): void {
   )
 
   useEffect(() => {
-    if (gatewayState === 'open' && !$gatewaySwitching.get()) {
+    if (gatewayState === 'open' && !$gatewaySwitching.get() && !simpleWebapp()) {
       void armWakeWord()
     }
   }, [gatewayState])

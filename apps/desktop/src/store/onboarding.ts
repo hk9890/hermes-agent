@@ -22,6 +22,7 @@ import { restOfLongPollGap } from '@/lib/long-poll'
 import { isBrowserHostedDesktop } from '@/lib/platform'
 import { isProviderSetupErrorMessage } from '@/lib/provider-setup-errors'
 import { evaluateRuntimeReadiness, type RuntimeReadinessResult } from '@/lib/runtime-readiness'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { readKey, writeKey } from '@/lib/storage'
 import {
   $cliSignInAttempt,
@@ -383,7 +384,7 @@ function keepConfiguredWithLocalRuntimeDown(reason: string) {
   notify({
     action: pane
       ? { label: 'Open Local models', onClick: () => requestRoute(LOCAL_MODELS_ROUTE) }
-      : { label: 'Choose another model', onClick: () => setModelPickerOpen(true) },
+      : { fullAppOnly: true, label: 'Choose another model', onClick: () => setModelPickerOpen(true) },
     id: LOCAL_RUNTIME_NOTICE_ID,
     kind: 'warning',
     message: pane ? DESKTOP_LOCAL_RUNTIME_DOWN : WEBAPP_LOCAL_RUNTIME_DOWN,
@@ -752,7 +753,8 @@ export function requestDesktopOnboardingForCredentialWarning(reason: null | stri
   const warning = reason?.trim()
 
   // Stash while the due check is still undecided: submit consumes it later. Drop only under an open onboarding.
-  if (!warning || !isProviderSetupErrorMessage(warning) || onboardingSurfaceOpen()) {
+  // The simple Webapp has no provider setup to open: the send goes out and its error card tells the reason.
+  if (!warning || simpleWebapp() || !isProviderSetupErrorMessage(warning) || onboardingSurfaceOpen()) {
     pendingCredentialWarning = null
 
     return

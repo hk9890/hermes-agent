@@ -16,6 +16,7 @@ import { SharedMetricsConsentStrip, useSharedMetricsStripShown } from '@/compone
 import { Codicon } from '@/components/ui/codicon'
 import { GlyphSpinner } from '@/components/ui/glyph-spinner'
 import { type Translations, useI18n } from '@/i18n'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { todoTree } from '@/lib/todos'
 import { useSessionSlice, useStoreSelector } from '@/lib/use-session-slice'
 import { cn } from '@/lib/utils'
@@ -308,7 +309,7 @@ export function ComposerStatusStack({ onSubmit, queue, sessionId }: ComposerStat
               item={item}
               key={item.id}
               onDismiss={onDismissStatus}
-              onOpen={() => openSubagent(item)}
+              onOpen={item.sessionId || !simpleWebapp() ? () => openSubagent(item) : undefined}
               onStop={onStopStatus}
             />
           ))}

@@ -15,6 +15,7 @@ import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { Check, Download, Loader2, Palette, Trash2 } from '@/lib/icons'
 import { selectableCardClass } from '@/lib/selectable-card'
+import { webappShows } from '@/lib/simple-webapp'
 import { normalize } from '@/lib/text'
 import { cn } from '@/lib/utils'
 import { $backdrop, setBackdrop } from '@/store/backdrop'
@@ -693,9 +694,11 @@ function AppearanceTypographySettings() {
       <div id={settingElementId(ids.chatFont)}>
         <ChatFontSetting />
       </div>
-      <div id={settingElementId(ids.terminalFont)}>
-        <TerminalFontSetting />
-      </div>
+      {webappShows('settingRows', ids.terminalFont) && (
+        <div id={settingElementId(ids.terminalFont)}>
+          <TerminalFontSetting />
+        </div>
+      )}
     </>
   )
 }
@@ -1198,6 +1201,10 @@ function ModelPricingRow({ copy }: RowProps) {
   const a = t.settings.appearance
   const showModelPricing = useStore($showModelPricing)
 
+  if (!webappShows('settingRows', ids.modelPricing)) {
+    return null
+  }
+
   return (
     <ToggleRow
       checked={showModelPricing}
@@ -1215,6 +1222,10 @@ function FileBrowserRow() {
   const fileBrowserOpen = useStore($fileBrowserOpen)
   const shadowed = useStore($modeShadowed('fileBrowserOpen'))
   const withModeNote = useModeNote()
+
+  if (!webappShows('settingRows', ids.fileBrowser)) {
+    return null
+  }
 
   // The same state as the titlebar toggle / ⌘J, which persists across launches — so this is the file
   // browser's standing default. Simple mode shadows it; a flip there only lasts the session, so say so.
@@ -1267,6 +1278,10 @@ function TipsRow() {
   const tipsEnabled = useStore($tipsEnabled)
   const spentTips = useStore($spentTipCount)
 
+  if (!webappShows('settingRows', ids.tips)) {
+    return null
+  }
+
   return (
     <ToggleRow
       below={
@@ -1287,6 +1302,10 @@ function ToursRow() {
   const { t } = useI18n()
   const a = t.settings.appearance
   const toursEnabled = useStore($toursEnabled)
+
+  if (!webappShows('settingRows', ids.tours)) {
+    return null
+  }
 
   return (
     <ToggleRow
@@ -1442,18 +1461,22 @@ export function AppearanceAdvancedSettings() {
       </AdvancedGroup>
       <AdvancedGroup title={copy.groups.device}>
         <AppearanceThemeSettings compact includeId={false} query={query} setQuery={setQuery} />
-        <div id={settingElementId(ids.terminalFont)}>
-          <TerminalFontSetting />
-        </div>
+        {webappShows('settingRows', ids.terminalFont) && (
+          <div id={settingElementId(ids.terminalFont)}>
+            <TerminalFontSetting />
+          </div>
+        )}
         <WindowDeviceRows />
         <BackdropRow />
         <FileBrowserRow />
         <ComposerPopoutRow />
         <ResumeLastSessionSetting />
         {/* Tips and tours: the overview's one "Tips & guided tours" switch, with the tip reset. */}
-        <div id={settingElementId(ids.pet)}>
-          <PetSettings />
-        </div>
+        {webappShows('settingRows', ids.pet) && (
+          <div id={settingElementId(ids.pet)}>
+            <PetSettings />
+          </div>
+        )}
       </AdvancedGroup>
       <AppearanceExtraSlot />
     </div>

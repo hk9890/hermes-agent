@@ -7,6 +7,7 @@ import { sessionCreatedThisRun } from '@/app/session/hooks/use-session-actions/c
 import { Slot as ContribSlot } from '@/contrib/react/slot'
 import { useI18n } from '@/i18n'
 import { iconSize, Loader2 } from '@/lib/icons'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { cn } from '@/lib/utils'
 import { isFreshDraftScope } from '@/store/composer'
 import { $interfaceMode } from '@/store/interface-mode'
@@ -284,6 +285,8 @@ export function PortalComposer(props: PortalComposerProps) {
           {/* Mic · `…` · primary move as one unit: when the lane wraps, the model pill keeps a line
               of its own instead of stranding Send under it. */}
           <div className="portal-composer-actions">
+            {!simpleWebapp() && (
+            <>
             <div className="portal-composer-voice" data-slot="portal-composer-voice">
               <PortalMicButton
                 disabled={disabled}
@@ -310,6 +313,8 @@ export function PortalComposer(props: PortalComposerProps) {
                 profile={profile}
               />
             </div>
+            </>
+            )}
             <div className="portal-composer-trail flex items-center" data-slot="composer-trailing-actions">
               <ContribSlot area={COMPOSER_AREAS.actions} />
               <PortalPrimaryActions

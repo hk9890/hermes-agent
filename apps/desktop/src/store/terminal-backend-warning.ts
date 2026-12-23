@@ -1,6 +1,7 @@
 import { toolsRoute } from '@/app/capabilities/tools-route'
 import { getTerminalBackends, selectTerminalBackend } from '@/hermes'
 import { translateNow } from '@/i18n'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { notify, notifyError } from '@/store/notifications'
 import { $activeGatewayProfile } from '@/store/profile'
 import { requestRoute } from '@/store/recovery-requests'
@@ -26,6 +27,10 @@ export function unavailableTerminalBackend(backends: readonly TerminalBackendInf
 }
 
 export async function warnIfTerminalBackendUnavailable(): Promise<boolean> {
+  if (simpleWebapp()) {
+    return false
+  }
+
   let backends: TerminalBackendInfo[]
 
   try {

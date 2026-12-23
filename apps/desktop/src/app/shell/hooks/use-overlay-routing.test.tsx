@@ -1,6 +1,6 @@
 import { act, cleanup, render } from '@testing-library/react'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { useOverlayRouting } from './use-overlay-routing'
 
@@ -29,7 +29,11 @@ function mount(initial: string) {
 const go = (to: string) => act(() => navigateTo(to))
 const close = () => act(() => void routing.closeOverlayToPreviousRoute())
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllEnvs()
+  delete document.documentElement.dataset.hermesDesktopHost
+})
 
 // HADESK-717: Settings' Back returns to the page it was opened from, an overlay page included.
 it('closing Settings opened from the Agents page returns to Agents, and Agents keeps its own way back', () => {
@@ -56,4 +60,26 @@ it('a Settings deep link with nothing before it falls back to a new chat', () =>
   mount('/settings')
   close()
   expect(path).toBe('/')
+})
+
+describe('in the simple Webapp', () => {
+  const simple = () => {
+    vi.stubEnv('VITE_FULL_WEBAPP', '')
+    document.documentElement.dataset.hermesDesktopHost = 'browser'
+  }
+
+  it('a bookmark to a hidden page opens a new chat', () => {
+    simple()
+    mount('/messaging')
+    expect(path).toBe('/')
+    expect(routing.currentView).toBe('chat')
+  })
+
+  it('a link to a hidden page leaves the person where they are', () => {
+    simple()
+    mount('/session-a')
+    go('/settings?tab=gateway')
+    expect(path).toBe('/session-a')
+    expect(routing.settingsOpen).toBe(false)
+  })
 })

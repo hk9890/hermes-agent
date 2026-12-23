@@ -1,5 +1,7 @@
 import { atom } from 'nanostores'
 
+import { webappShowsContribution } from '@/lib/simple-webapp'
+
 import type { Contribution } from './types'
 
 /** Bumped on every registry mutation — the reactive hook for non-React
@@ -68,7 +70,7 @@ class ContributionRegistry {
       !raw || raw.length === 0
         ? EMPTY
         : raw
-            .filter(c => c.enabled !== false && (c.when ? c.when() : true))
+            .filter(c => c.enabled !== false && (c.when ? c.when() : true) && webappShowsContribution(area, c.id))
             .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
 
     this.snapshot.set(area, resolved)

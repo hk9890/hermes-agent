@@ -1,6 +1,7 @@
 import type { ReadableAtom } from 'nanostores'
 import type { ReactNode, RefObject } from 'react'
 
+import { simpleWebapp } from '@/lib/simple-webapp'
 import type { ComposerAttachment } from '@/store/composer'
 import type { QueuedPromptEntry } from '@/store/composer-queue'
 
@@ -97,7 +98,7 @@ export function PortalComposerHost(props: PortalComposerHostProps) {
       disabled={props.disabled}
       editorRef={props.editorRef}
       hasComposerPayload={props.hasComposerPayload}
-      hideModelPill={props.guidedChat}
+      hideModelPill={props.guidedChat || simpleWebapp()}
       input={props.input}
       model={props.model}
       onDictate={props.dictate}

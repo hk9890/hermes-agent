@@ -21,6 +21,7 @@ import type {
 } from '@/global'
 import { checkHermesUpdate, getActionStatus, setHermesUpdateChannel, updateHermes } from '@/hermes'
 import { translateNow } from '@/i18n'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { persistString, storedString } from '@/lib/storage'
 import {
   $backendUpdateWait,
@@ -366,7 +367,7 @@ export function reportBackendContract(contract: number | undefined, protocol?: s
 }
 
 export function reportInstallMethodWarning(message: string | undefined): void {
-  if (!message) {
+  if (!message || simpleWebapp()) {
     dismissNotification(INSTALL_METHOD_TOAST_ID)
 
     return

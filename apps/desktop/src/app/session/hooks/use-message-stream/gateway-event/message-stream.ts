@@ -9,6 +9,7 @@ import { playCompletionSound } from '@/lib/completion-sound'
 import { parseErrorSurface } from '@/lib/error-surface'
 import { executionAdmission } from '@/lib/execution-authority'
 import { triggerHaptic } from '@/lib/haptics'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { billingCtaLabel, clearBillingBlock, runBillingRecovery, setBillingBlock } from '@/store/billing-block'
 import { clearSettledClarifyRequest } from '@/store/clarify'
 import { setSessionCompacting } from '@/store/compaction'
@@ -48,7 +49,7 @@ function firstBillingLine(text: string): string {
  * screen the banner and the turn's card carry it, so no toast repeats them.
  */
 function surfaceBillingBlock(sessionId: string, raw: unknown, toast: boolean): void {
-  if (!raw || typeof raw !== 'object') {
+  if (!raw || typeof raw !== 'object' || simpleWebapp()) {
     return
   }
 

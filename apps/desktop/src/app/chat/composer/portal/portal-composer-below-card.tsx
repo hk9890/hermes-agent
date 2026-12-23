@@ -3,6 +3,8 @@ import type { ReadableAtom } from 'nanostores'
 
 import { useApprovalOwnerOpen } from '@/app/shell/approval-owner'
 import { useI18n } from '@/i18n'
+import { AlertTriangle } from '@/lib/icons'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { $hudMode } from '@/store/hud'
 import { $interfaceMode } from '@/store/interface-mode'
 
@@ -77,7 +79,14 @@ export function PortalComposerBelowCard({
       )}
       {approvalsOff && (
         <div className="portal-composer-approvals" data-slot="portal-composer-simple-row">
-          <ComposerApprovalPill disabled={disabled} profile={profile} triggerLabel={approvalsOffLabel} warning />
+          {simpleWebapp() ? (
+            <span className="portal-approvals-off pointer-events-none flex items-center gap-1 px-2">
+              <AlertTriangle className="size-3 shrink-0" />
+              {approvalsOffLabel}
+            </span>
+          ) : (
+            <ComposerApprovalPill disabled={disabled} profile={profile} triggerLabel={approvalsOffLabel} warning />
+          )}
         </div>
       )}
     </>

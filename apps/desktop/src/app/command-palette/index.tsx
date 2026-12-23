@@ -59,6 +59,7 @@ import {
   Zap
 } from '@/lib/icons'
 import { getServers } from '@/lib/mcp-servers'
+import { webappShows } from '@/lib/simple-webapp'
 import { normalize } from '@/lib/text'
 import { cn } from '@/lib/utils'
 import { $repoWorktrees } from '@/store/coding-status'
@@ -345,6 +346,11 @@ const rankGroups = (groups: PaletteGroup[], search: string): PaletteGroup[] => {
 // cmdk selection values must be unique; labels alone can repeat (a settings
 // field and a session can share a title). The id suffix disambiguates.
 const paletteValue = (item: PaletteItem): string => `${item.label}\u0001${item.id}`
+
+const shownGroups = (groups: PaletteGroup[]): PaletteGroup[] =>
+  groups
+    .map(group => ({ ...group, items: group.items.filter(item => webappShows('palette', item.id)) }))
+    .filter(group => group.items.length > 0)
 
 const EMPTY_GROUPS: PaletteGroup[] = []
 
@@ -1665,7 +1671,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
 
   const activePage = page ? subPages[page] : null
   const unrankedGroups = activePage ? activePage.groups : groups
-  const visibleGroups = useMemo(() => rankGroups(unrankedGroups, search), [unrankedGroups, search])
+  const visibleGroups = useMemo(() => rankGroups(shownGroups(unrankedGroups), search), [unrankedGroups, search])
   const placeholder = activePage ? activePage.placeholder : t.commandCenter.searchPlaceholder
 
   // The HighlightWatcher inside <Command> reports the highlighted row (arrows

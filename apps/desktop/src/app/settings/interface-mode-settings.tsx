@@ -4,6 +4,7 @@ import { createContext, useContext } from 'react'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
+import { webappShows } from '@/lib/simple-webapp'
 import { $desktopMetricsGate } from '@/store/desktop-metrics'
 import { $interfaceMode, INTERFACE_MODES, selectInterfaceMode } from '@/store/interface-mode'
 import { $portalPreferred, PORTAL_SHELL_RELEASE_ENABLED, setPortalPreferred } from '@/store/shell-variant'
@@ -25,7 +26,7 @@ export function RedesignedInterfaceToggle() {
   const metricsGate = useStore($desktopMetricsGate)
   const feedback = useContext(InterfaceModeFeedbackContext)
 
-  if (!PORTAL_SHELL_RELEASE_ENABLED) {
+  if (!PORTAL_SHELL_RELEASE_ENABLED || !webappShows('settingRows', ids.simplifiedAgents)) {
     return null
   }
 
@@ -47,6 +48,10 @@ export function InterfaceModeSettings({ includeShellToggle = true }: { includeSh
   const { t } = useI18n()
   const mode = useStore($interfaceMode)
   const ids = SETTING_IDS.appearance
+
+  if (!webappShows('settingRows', ids.interfaceMode)) {
+    return null
+  }
 
   return (
     <>

@@ -46,6 +46,7 @@ import { $routeCollapsedPanes } from '@/components/pane-shell/tree/store-route-c
 import { $workspaceMode, $workspaceOwnerKey } from '@/components/pane-shell/workspace-scope'
 import { registry } from '@/contrib/registry'
 import { Codecs, persistentAtom } from '@/lib/persisted'
+import { webappShowsContribution } from '@/lib/simple-webapp'
 import { $interfaceMode } from '@/store/interface-mode'
 import { $rightRailActiveTabId } from '@/store/layout'
 import { $chatOnboardingSolo } from '@/store/onboarding-intro'
@@ -468,6 +469,8 @@ const shownTools = (): string[] => {
 
   return allPaneIds(tree).filter(
     id =>
+      // A stored chat can still open a tool that the simple Webapp does not register.
+      webappShowsContribution('panes', id) &&
       !isOutsideChatRow(tree, id) &&
       (BUILT_IN_TOOLS.includes(id) || (isTool(id) && panel?.panes.includes(id))) &&
       painted(id, displayed)

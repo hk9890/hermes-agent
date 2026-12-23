@@ -1,5 +1,6 @@
 import { useStore } from '@nanostores/react'
 
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { $checkInDue } from '@/store/check-in'
 import { $landingMoment } from '@/store/starter-ideas'
 import { $signUpRequired } from '@/store/visitor-access'
@@ -31,7 +32,7 @@ export function LandingGreeting({ target }: LandingProps) {
     return null
   }
 
-  if (checkIn && moment !== 'first') {
+  if (checkIn && moment !== 'first' && !simpleWebapp()) {
     return (
       <div className="discovery-landing-greeting">
         <CheckIn target={target} />

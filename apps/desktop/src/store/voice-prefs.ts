@@ -1,12 +1,15 @@
 import { atom } from 'nanostores'
 
 import type { ResolvedOwner } from '@/api/client'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { persistBoolean, readKey, storedBoolean } from '@/lib/storage'
 import { DEFAULT_ENDPOINT_MAX_MS, DEFAULT_ENDPOINT_MS } from '@/lib/voice-endpointing'
 
 // Desktop read-aloud is local; voice.auto_tts belongs to the messaging gateway.
 const AUTO_SPEAK_KEY = 'hermes.desktop.autoSpeakReplies'
-export const $autoSpeakReplies = atom<boolean>(storedBoolean(AUTO_SPEAK_KEY, false))
+// The simple Webapp has no control to stop read-aloud, so it never starts it.
+const storedAutoSpeak = () => !simpleWebapp() && storedBoolean(AUTO_SPEAK_KEY, false)
+export const $autoSpeakReplies = atom<boolean>(storedAutoSpeak())
 // Best-effort persistence must not give config refresh authority again.
 let autoSpeakChosen = readKey(AUTO_SPEAK_KEY) !== null
 
@@ -15,7 +18,7 @@ let autoSpeakChosen = readKey(AUTO_SPEAK_KEY) !== null
  *  a fresh browser's migrated value must not replace one the user chose in
  *  native Desktop in the machine's shared preferences (#145213). */
 export function applyAutoSpeakFromConfig(config: { voice?: { auto_tts?: unknown } | null } | null | undefined) {
-  if (config != null && !autoSpeakChosen) {
+  if (config != null && !autoSpeakChosen && !simpleWebapp()) {
     storeAutoSpeak(Boolean(config.voice?.auto_tts), true)
   }
 }
@@ -33,7 +36,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener('storage', event => {
     if (event.key === AUTO_SPEAK_KEY) {
       autoSpeakChosen = event.newValue !== null
-      $autoSpeakReplies.set(storedBoolean(AUTO_SPEAK_KEY, false))
+      $autoSpeakReplies.set(storedAutoSpeak())
     }
   })
 }

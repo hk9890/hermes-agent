@@ -349,7 +349,7 @@ export function notifyBotOpenFailure(
   }
 
   const b = botsText().bot
-  const action = { label: b.openGateways, onClick: () => host.navigate(GATEWAY_SETTINGS_PATH) }
+  const action = { fullAppOnly: true, label: b.openGateways, onClick: () => host.navigate(GATEWAY_SETTINGS_PATH) }
   const detail = errorDetail(error)
   const name = botName || bot.name
   // A stopped Cloud machine says so, whatever step met it: no retry reaches it.

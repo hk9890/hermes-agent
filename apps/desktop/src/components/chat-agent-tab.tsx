@@ -10,6 +10,7 @@ import { AgentOrb } from '@/components/ui/agent-orb'
 import { Tip } from '@/components/ui/tooltip'
 import { translateNow } from '@/i18n'
 import type { ChatHeaderIdentity } from '@/lib/chat-header-identity'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { $chatAgentChipCompact } from '@/store/chat-agent-chip'
 import { $showsAdvancedChrome } from '@/store/interface-mode'
 import { $botChatScopes, $sessionTiles, type SessionTile, type SessionTileWorkspaceScope } from '@/store/session-states'
@@ -112,6 +113,22 @@ export function BotChatTabLead({ sessionId, title }: { sessionId: string; title:
 function BotChatTabLeadButton({ identity }: { identity: ChatHeaderIdentity }) {
   const navigate = useNavigate()
   const compact = useStore($chatAgentChipCompact)
+  const face = identity.badge ?? <AgentOrb connectionId={identity.connectionId} profile={identity.profile} size={18} />
+
+  // The simple Webapp has no agent page: the face is part of the tab.
+  if (simpleWebapp()) {
+    return (
+      <span
+        aria-label={identity.title}
+        className="chat-agent-tab-avatar pointer-events-none!"
+        data-compact={compact || undefined}
+        data-slot="chat-agent-tab-avatar"
+        role="img"
+      >
+        {face}
+      </span>
+    )
+  }
 
   return (
     <Tip label={identity.title}>
@@ -132,7 +149,7 @@ function BotChatTabLeadButton({ identity }: { identity: ChatHeaderIdentity }) {
         onPointerDown={event => event.stopPropagation()}
         type="button"
       >
-        {identity.badge ?? <AgentOrb connectionId={identity.connectionId} profile={identity.profile} size={18} />}
+        {face}
       </button>
     </Tip>
   )

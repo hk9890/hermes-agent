@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { atom } from 'nanostores'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 
 import { closeFilesPane } from '@/app/contrib/close-files-pane'
 import { DEFAULT_TREE } from '@/app/contrib/layout-presets'
@@ -53,6 +53,8 @@ import {
 } from './developer-tool-panel'
 
 afterEach(() => {
+  vi.unstubAllEnvs()
+  delete document.documentElement.dataset.hermesDesktopHost
   $layoutTree.set(null)
   $collapsedTreeSides.set(new Set())
   $dismissedPanes.set(new Set())
@@ -888,4 +890,16 @@ it('evacuateToolsFromSessions leaves a user-tiled Browser zone untouched when re
   expect(findGroupOfPane(tree, 'sessions')?.panes).toEqual(['sessions'])
   expect(findGroupOfPane(tree, 'preview-tile:web')?.panes).toEqual(['preview-tile:web'])
   expect(findGroupOfPane(tree, 'portal-overview')?.id).not.toBe(findGroupOfPane(tree, 'preview-tile:web')?.id)
+})
+
+it('does not count a stored tool that the simple Webapp hides as a shown panel', () => {
+  vi.stubEnv('VITE_FULL_WEBAPP', '')
+  document.documentElement.dataset.hermesDesktopHost = 'browser'
+  $shellChoice.set(true)
+  $layoutTree.set(DEFAULT_TREE)
+  prepareDeveloperToolPanel('terminal')
+  revealTreePane('terminal')
+
+  expect(isPaneVisible('terminal')).toBe(true)
+  expect($developerToolShown.get()).toBe(false)
 })

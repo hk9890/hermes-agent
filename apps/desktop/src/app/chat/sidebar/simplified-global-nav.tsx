@@ -24,6 +24,7 @@ import { browserUiScale } from '@/lib/browser-zoom'
 import { Search } from '@/lib/icons'
 import { lastInputModality } from '@/lib/input-modality'
 import { isEditableTarget } from '@/lib/keybinds/combo'
+import { webappShows } from '@/lib/simple-webapp'
 import { cn } from '@/lib/utils'
 import { openCommandPalette } from '@/store/command-palette'
 import { $cronJobs } from '@/store/cron'
@@ -942,7 +943,7 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
       ].filter(inboxNavShown(inboxAvailable)),
       navPrefs
     )
-  ]
+  ].filter(item => webappShows('rail', item.id))
 
   let pluginSplit = items.length
 

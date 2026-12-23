@@ -1084,6 +1084,8 @@
   flex: 0 0 auto;
   align-items: center;
   gap: 2px;
+  /* The simple Webapp has no mic here to hold the lane's height for Send. */
+  min-height: var(--composer-control-size);
 }
 
 :root[data-shell='portal'] [data-portal-composer] .portal-composer-voice {

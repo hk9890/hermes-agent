@@ -9,6 +9,7 @@ import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { ChevronDown, MoreHorizontal, Plus } from '@/lib/icons'
 import { isBrowserHostedDesktop } from '@/lib/platform'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import type { MachineState } from '@/store/machine-status'
 import { isCloudMachineRow } from '@/store/machine-versions'
@@ -86,6 +87,10 @@ export function SimplifiedGatewayHeader({
   // Open the one dropdown and re-decide its side first: right-click and Shift+F10 take the same
   // constrained-viewport path as the ellipsis (never left over the agent list).
   const handleOpenChange = (next: boolean) => {
+    if (simpleWebapp()) {
+      return
+    }
+
     setMenuSide(preferredMenuSide(rowRef.current?.getBoundingClientRect().right ?? 0, window.innerWidth))
     setMenuOpen(next)
   }
@@ -144,6 +149,7 @@ export function SimplifiedGatewayHeader({
               </span>
             )}
           </RowButton>
+          {!simpleWebapp() && (
           <PopoverTrigger asChild>
             <button aria-describedby={statusId} aria-label={menuLabel} className="portal-machine-status" type="button">
               {/* The status text keeps the slot at rest; the ellipsis replaces it on hover, keyboard
@@ -156,11 +162,13 @@ export function SimplifiedGatewayHeader({
               </span>
             </button>
           </PopoverTrigger>
+          )}
           {/* The status stays announced when the visible text is swapped for the ellipsis. */}
           <span aria-live="polite" className="sr-only" id={statusId}>
             {status}
           </span>
           {/* A machine that cannot take an agent keeps its button, which says what it waits for. */}
+          {!simpleWebapp() && (
           <Tip label={machine.tip}>
             <Button
               aria-disabled={machine.owner ? undefined : true}
@@ -174,6 +182,7 @@ export function SimplifiedGatewayHeader({
               <Plus aria-hidden className="size-4" />
             </Button>
           </Tip>
+          )}
           <button
             aria-disabled={onToggle ? undefined : true}
             aria-expanded={open}

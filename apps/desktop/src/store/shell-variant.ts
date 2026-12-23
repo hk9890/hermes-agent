@@ -3,6 +3,7 @@ import { useStore } from '@nanostores/react'
 import { atom, computed } from 'nanostores'
 
 import { persistentAtom } from '@/lib/persisted'
+import { simpleWebapp } from '@/lib/simple-webapp'
 
 import { DESKTOP_BUTTON_ACTIONS, recordAction, recordFeatureToggle } from './desktop-metrics'
 import { provideClassicRecovery, providePortalPresentation } from './shell-presentation'
@@ -41,6 +42,10 @@ export function resolvePortalPreferred(
   forced: boolean | null,
   enabled: boolean = PORTAL_SHELL_RELEASE_ENABLED
 ): boolean {
+  if (simpleWebapp()) {
+    return true
+  }
+
   return enabled ? (forced ?? choice) !== false : forced === true
 }
 

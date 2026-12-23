@@ -8,6 +8,7 @@ import {
   onCloudSignInRefused,
   takeCloudSignInRefusals
 } from '@/lib/cloud-signin-refusal'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { $notifications, dismissNotification, notify } from '@/store/notifications'
 import { $desktopOnboarding, startCloudNousSignIn } from '@/store/onboarding'
 import { isAuxiliaryWindow } from '@/store/windows'
@@ -26,6 +27,10 @@ const copy = () => cloudMachinesCopy(getRuntimeI18nLocale())
 /** The sign-in prompt for a refused Nous login (one per machine; a repeat replaces it). Its button
  *  starts the sign-in and retires the prompt; the machine's next good answer retires it too. */
 export function offerNousSignIn(refusal: CloudSignInRequiredError) {
+  if (simpleWebapp()) {
+    return
+  }
+
   const id = cloudSignInNoticeId(refusal.connectionId)
   markCloudSignInRefused(refusal.connectionId, refusal)
 

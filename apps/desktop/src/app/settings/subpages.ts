@@ -29,6 +29,7 @@ import {
   Volume2,
   Wrench
 } from '@/lib/icons'
+import { simpleWebapp, webappShows } from '@/lib/simple-webapp'
 
 import { APPEARANCE_SUBPAGES } from './appearance-subpages'
 import { CONFIG_SUBPAGES, configSubpageForField } from './config-subpages'
@@ -96,6 +97,12 @@ export function settingsSubpageIcon(page: SettingsSubpage, fallback: IconCompone
 }
 
 export function settingsSubpages(view: SettingsView): readonly SettingsSubpage[] {
+  const pages = availableSubpages(view)
+
+  return simpleWebapp() ? pages.filter(page => webappShows('settingsSubpages', `${view}:${page.id}`)) : pages
+}
+
+function availableSubpages(view: SettingsView): readonly SettingsSubpage[] {
   if (view === 'config:appearance') {
     return APPEARANCE_SUBPAGES
   }

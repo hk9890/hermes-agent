@@ -20,6 +20,7 @@ export function notifyModelSwitchError(error: unknown, fallback: string, scope?:
       message: detail || translateNow('shell.modelMenu.sessionExpiredDetail'),
       action: provider
         ? {
+            fullAppOnly: true,
             label: translateNow('shell.modelMenu.poolUnavailable'),
             onClick: () => startManualProviderOAuth(provider, scope)
           }

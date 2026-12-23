@@ -3,6 +3,7 @@ import { computed, type ReadableAtom } from 'nanostores'
 import { type ComponentType, type ReactNode, useEffect } from 'react'
 
 import { existingUserVerdict, type ExistingUserVerdict } from '@/lib/existing-user'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { $cronJobs } from '@/store/cron'
 import { $firstTimeSplash, closeFirstTimeSplash, considerFirstTimeSplash } from '@/store/first-time-splash'
 import { observeIaState } from '@/store/ia-metrics'
@@ -60,6 +61,10 @@ const SPLASHES: readonly SplashDefinition[] = [
 const $shownSplash = computed(
   SPLASHES.map(splash => splash.$open),
   (...reasons): null | { definition: SplashDefinition; reason: 'reopened' | 'shown' } => {
+    if (simpleWebapp()) {
+      return null
+    }
+
     const index = reasons.findIndex(reason => reason !== null)
     const definition = SPLASHES[index]
     const reason = reasons[index]

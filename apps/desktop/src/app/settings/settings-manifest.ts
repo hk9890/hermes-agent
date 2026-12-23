@@ -4,6 +4,7 @@ import { isLocalGatewayTarget } from '@/lib/gateway-autostart'
 import { servedByHermesCloud } from '@/lib/hermes-cloud-host'
 import { hostHas } from '@/lib/host-capabilities'
 import { isBrowserHostedDesktop } from '@/lib/platform'
+import { webappShows } from '@/lib/simple-webapp'
 import { NATIVE_NOTIFICATION_KINDS } from '@/store/native-notifications'
 import { canUseQuickEntry } from '@/store/quick-entry'
 import { $connection } from '@/store/session'
@@ -648,5 +649,6 @@ export function settingSearchTargets(
         view: manifestView(viewKey),
         ...setting.copy(t, portal, locale)
       }))
+      .filter(row => webappShows('settingRows', row.id))
   )
 }

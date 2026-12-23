@@ -16,6 +16,7 @@ import {
   type KeybindReadonly
 } from '@/lib/keybinds/actions'
 import { formatCombo } from '@/lib/keybinds/combo'
+import { webappShows } from '@/lib/simple-webapp'
 import { arraysEqual } from '@/lib/storage'
 import {
   $bindings,
@@ -38,6 +39,8 @@ import { SETTING_IDS, settingSearchTargets } from './settings-manifest'
 import { SettingsPageSearchEmpty, SettingsPageSearchField } from './settings-page-search'
 import { forHost, useSettingsPagesCopy } from './settings-pages-copy'
 import { useSettingDeepLink } from './use-setting-deep-link'
+
+const offeredReadonly = () => KEYBIND_READONLY.filter(shortcut => webappShows('keybinds', shortcut.id))
 
 interface KeybindSettingsProps {
   subpage?: string
@@ -219,7 +222,7 @@ function matchShortcuts(
   const primary = primaryActions.filter(action =>
     matches(labels[action.id] ?? action.label ?? action.id, action.id)
   )
-  const readonly = KEYBIND_READONLY.filter(shortcut => matches(labels[shortcut.id] ?? shortcut.id, shortcut.id))
+  const readonly = offeredReadonly().filter(shortcut => matches(labels[shortcut.id] ?? shortcut.id, shortcut.id))
 
   return { actions, nested: actions.length > 0 || readonly.length > 0, primary, readonly }
 }
@@ -286,7 +289,7 @@ function useShortcutSearch({
     screenshotMatches: gesture.screenshot,
     shortcutMatches,
     showAdvanced,
-    visible: isSearching ? matched : { actions: actionList, nested: false, primary: primaryActions, readonly: KEYBIND_READONLY }
+    visible: isSearching ? matched : { actions: actionList, nested: false, primary: primaryActions, readonly: offeredReadonly() }
   }
 }
 

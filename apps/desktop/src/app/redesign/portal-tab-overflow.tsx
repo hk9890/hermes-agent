@@ -17,6 +17,7 @@ import {
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { useKeybindHint } from '@/lib/keybinds/use-keybind-hint'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { cn } from '@/lib/utils'
 import { $rightRailActiveTabId, setFileBrowserOpen } from '@/store/layout'
 import { OVERVIEW_PANE_ID } from '@/store/overview-pane'
@@ -226,6 +227,10 @@ function showBrowserInPanel(fresh: boolean) {
 export function PortalPanelNewTabButton({ floating = false }: { floating?: boolean }) {
   const { t } = useI18n()
 
+  if (simpleWebapp()) {
+    return null
+  }
+
   if (floating) {
     return (
       <Tip label={t.zones.newTab} placement="toolbar">
@@ -387,7 +392,7 @@ export function usePortalPanelMoreItems(shownPanes: readonly string[]): (kit: Me
           label: 'Close tool tabs',
           onSelect: () => closeable.forEach(id => closeTabPane(id))
         })}
-      {!compact && (
+      {!compact && !simpleWebapp() && (
         <>
           <kit.Separator />
           {renderActionItem(kit, {

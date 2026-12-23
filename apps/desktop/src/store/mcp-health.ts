@@ -26,6 +26,7 @@ import { getHermesConfigRecord, setMcpServerEnabled } from '@/hermes'
 import { translateNow } from '@/i18n'
 import { isLoopbackPreviewUrl } from '@/lib/local-preview'
 import { getServers, type McpServerEntry, serverEnabled } from '@/lib/mcp-servers'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { persistString, storedString } from '@/lib/storage'
 import { requestGatewayForAgent } from '@/store/gateway'
 import { notify, notifyError } from '@/store/notifications'
@@ -154,7 +155,7 @@ function recordResult(sourceKey: string, name: string, status: McpHealthStatus):
   const previous = lastStatus.get(key) ?? null
   lastStatus.set(key, status)
 
-  if (!shouldNotify(previous, status, snoozedUntil(key), Date.now())) {
+  if (simpleWebapp() || !shouldNotify(previous, status, snoozedUntil(key), Date.now())) {
     return
   }
 
