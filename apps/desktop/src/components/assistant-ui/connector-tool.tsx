@@ -25,6 +25,7 @@ import {
   toolLabels,
   toolLabelTitle
 } from '@/lib/connector-tools'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import {
   $connectionRequests,
   connectionOpOf,
@@ -479,7 +480,7 @@ function NamedAccountNotice({ alias, connectionId, name, owner }: NamedAccountPr
   return (
     <p className="flex flex-wrap items-center gap-x-1.5 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-secondary)">
       {t.connectors.namedAccount(connectorTitle(name), alias)}
-      {inRouter && connectionId ? (
+      {inRouter && connectionId && !simpleWebapp() ? (
         <RenameAccountLink alias={alias} connectionId={connectionId} name={name} owner={owner} />
       ) : null}
     </p>

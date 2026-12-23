@@ -214,7 +214,7 @@ export function ComposerStatusStack({ onSubmit, queue, sessionId }: ComposerStat
   const onDismissStatus = actionSessionId ? (id: string) => dismissBackgroundProcess(actionSessionId, id) : undefined
   const onStopStatus = actionSessionId ? (id: string) => void stopBackgroundProcess(actionSessionId, id) : undefined
 
-  const openAgents = () => (simpleWebapp() ? undefined : navigate(AGENTS_ROUTE))
+  const openAgents = () => navigate(AGENTS_ROUTE)
 
   const openSubagent = (item: ComposerStatusItem) =>
     item.sessionId
@@ -309,7 +309,7 @@ export function ComposerStatusStack({ onSubmit, queue, sessionId }: ComposerStat
               item={item}
               key={item.id}
               onDismiss={onDismissStatus}
-              onOpen={() => openSubagent(item)}
+              onOpen={item.sessionId || !simpleWebapp() ? () => openSubagent(item) : undefined}
               onStop={onStopStatus}
             />
           ))}

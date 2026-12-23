@@ -31,6 +31,7 @@ const close = () => act(() => void routing.closeOverlayToPreviousRoute())
 
 afterEach(() => {
   cleanup()
+  vi.unstubAllEnvs()
   delete document.documentElement.dataset.hermesDesktopHost
 })
 

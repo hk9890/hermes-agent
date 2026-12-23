@@ -392,7 +392,7 @@ export function usePortalPanelMoreItems(shownPanes: readonly string[]): (kit: Me
           label: 'Close tool tabs',
           onSelect: () => closeable.forEach(id => closeTabPane(id))
         })}
-      {!compact && (
+      {!compact && !simpleWebapp() && (
         <>
           <kit.Separator />
           {renderActionItem(kit, {

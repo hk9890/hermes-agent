@@ -516,6 +516,7 @@ function showNotification(input: NotificationInput, errorCategory: ErrorToastCat
   }
 
   const id = input.id ?? `${Date.now()}-${notificationCounter++}`
+  const action = offeredAction(input.action)
 
   const notification: AppNotification = {
     id,
@@ -526,11 +527,11 @@ function showNotification(input: NotificationInput, errorCategory: ErrorToastCat
     title: input.title,
     message: input.message,
     detail: input.detail,
-    action: offeredAction(input.action),
+    action,
     secondaryAction: offeredAction(input.secondaryAction),
     onDismiss: input.onDismiss,
     createdAt: Date.now(),
-    placement: input.placement ?? defaultPlacement(kind, input.action),
+    placement: input.placement ?? defaultPlacement(kind, action),
     persistent: input.persistent
   }
 

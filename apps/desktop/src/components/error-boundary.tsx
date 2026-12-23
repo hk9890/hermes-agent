@@ -4,6 +4,7 @@ import { WindowControls } from '@/app/shell/window-controls'
 import { Button } from '@/components/ui/button'
 import { ErrorState } from '@/components/ui/error-state'
 import { useI18n } from '@/i18n'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { isTransparentWindow } from '@/lib/transparent-windows'
 import { requestSendDiagnostics } from '@/store/send-diagnostics'
 import { requestClassicRecovery } from '@/store/shell-presentation'
@@ -203,7 +204,7 @@ function RootErrorFallback({ error, reset }: ErrorBoundaryFallbackProps) {
         <Button className="font-semibold" onClick={reset} size="lg">
           {t.common.retry}
         </Button>
-        {portalShell && (
+        {portalShell && !simpleWebapp() && (
           <Button
             onClick={() => {
               // Through the shared preference store (writeKey + outbox), never a raw

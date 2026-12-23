@@ -98,6 +98,27 @@ it('turning read-aloud off in another window stops this one (Discord: the off to
   expect(prefs.$autoSpeakReplies.get()).toBe(false)
 })
 
+it('never reads replies aloud in the simple Webapp, and stores nothing', async () => {
+  vi.stubEnv('VITE_FULL_WEBAPP', '')
+  document.documentElement.dataset.hermesDesktopHost = 'browser'
+
+  try {
+    localStorage.setItem('hermes.desktop.autoSpeakReplies', 'true')
+    vi.resetModules()
+    expect((await import('./voice-prefs')).$autoSpeakReplies.get()).toBe(false)
+
+    localStorage.clear()
+    vi.resetModules()
+    const prefs = await import('./voice-prefs')
+    prefs.applyAutoSpeakFromConfig({ voice: { auto_tts: true } })
+    expect(prefs.$autoSpeakReplies.get()).toBe(false)
+    expect(localStorage.getItem('hermes.desktop.autoSpeakReplies')).toBeNull()
+  } finally {
+    vi.unstubAllEnvs()
+    delete document.documentElement.dataset.hermesDesktopHost
+  }
+})
+
 describe('applyVoiceStopPhraseFromConfig', () => {
   it('defaults to "stop" when the key is absent (backend default applies)', () => {
     applyVoiceStopPhraseFromConfig({ voice: {} })

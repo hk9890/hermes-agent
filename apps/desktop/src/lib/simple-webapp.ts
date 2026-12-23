@@ -186,8 +186,9 @@ const names = (kept: Kept, id: string): boolean =>
   kept.some(entry => (typeof entry === 'string' ? entry === id : entry.test(id)))
 
 /**
- * True in the browser-hosted Webapp only. `VITE_FULL_WEBAPP` is set by vitest.config.ts alone: the
- * upstream tests keep testing the upstream Webapp, and the tests of this scope clear it.
+ * True in the browser-hosted Webapp only. `VITE_FULL_WEBAPP=1` is for tests alone (vitest.config.ts, and
+ * the build that the e2e specs run): the upstream tests keep testing the upstream Webapp, and the tests
+ * of this scope clear it.
  */
 export function simpleWebapp(): boolean {
   return import.meta.env.VITE_FULL_WEBAPP !== '1' && isBrowserHostedDesktop()

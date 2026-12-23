@@ -3,6 +3,7 @@ import type { ReadableAtom } from 'nanostores'
 
 import { useApprovalOwnerOpen } from '@/app/shell/approval-owner'
 import { useI18n } from '@/i18n'
+import { AlertTriangle } from '@/lib/icons'
 import { simpleWebapp } from '@/lib/simple-webapp'
 import { $hudMode } from '@/store/hud'
 import { $interfaceMode } from '@/store/interface-mode'
@@ -63,7 +64,7 @@ export function PortalComposerBelowCard({
   // Simple mode has no status bar: warn while approvals are off, and while the agent's gateway is
   // down, since its mode cannot be read then (an Off agent must not lose its warning to a drop).
   const approvalsUnknown = approvalMode === null && !ownerOpen
-  const approvalsOff = !advanced && !hudMode && !simpleWebapp() && (approvalMode === 'off' || approvalsUnknown)
+  const approvalsOff = !advanced && !hudMode && (approvalMode === 'off' || approvalsUnknown)
   const approvalCopy = t.shell.approvalMode
   const approvalsOffLabel = `${t.shell.statusbar.toggleApprovalMode} ${(approvalsUnknown ? approvalCopy.unread : approvalCopy.off).toLowerCase()}`
   return (
@@ -78,7 +79,14 @@ export function PortalComposerBelowCard({
       )}
       {approvalsOff && (
         <div className="portal-composer-approvals" data-slot="portal-composer-simple-row">
-          <ComposerApprovalPill disabled={disabled} profile={profile} triggerLabel={approvalsOffLabel} warning />
+          {simpleWebapp() ? (
+            <span className="portal-approvals-off pointer-events-none flex items-center gap-1 rounded-md px-2 text-xs">
+              <AlertTriangle className="size-3 shrink-0" />
+              {approvalsOffLabel}
+            </span>
+          ) : (
+            <ComposerApprovalPill disabled={disabled} profile={profile} triggerLabel={approvalsOffLabel} warning />
+          )}
         </div>
       )}
     </>

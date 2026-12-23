@@ -28,6 +28,7 @@ import { hostHas } from '@/lib/host-capabilities'
 import { formatCombo } from '@/lib/keybinds/combo'
 import { isRemoteGateway } from '@/lib/media'
 import { reachablePreviewUrl } from '@/lib/preview-reach'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { isBrowserOwnedTouch } from '@/lib/touch-interaction'
 import { openUrlInNewBrowserTab } from '@/store/preview'
 import { setReplyTarget } from '@/store/reply-target'
@@ -295,7 +296,7 @@ function domSections(
   const sections: ReactNode[][] = []
   const linkUrl = target.linkUrl ? normalizeExternalUrl(target.linkUrl) : ''
   const linkIsWeb = isWebUrl(linkUrl)
-  const openInApp = !hudForcesNativeLinks()
+  const openInApp = !hudForcesNativeLinks() && !simpleWebapp()
   const showResolvedCopy = linkIsWeb && isRemoteGateway() && isLoopbackUrl(linkUrl)
 
   // Reply sits first for a message, Discord-style. Selection text was captured
@@ -518,7 +519,7 @@ function guestSections(open: Extract<OpenContextMenu, { kind: 'guest' }>, t: Tra
   const sections: ReactNode[][] = []
   const linkUrl = params.linkURL
   const imageUrl = params.srcURL
-  const openInApp = !hudForcesNativeLinks()
+  const openInApp = !hudForcesNativeLinks() && !simpleWebapp()
 
   // Same trap-timing rule as the dom side: dispatch AFTER the menu closes,
   // so the webview's focus() is not stolen back by the radix content.

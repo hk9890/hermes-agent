@@ -23,6 +23,8 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  // Test files share one worker (isolate: false): a stub left behind reaches the upstream tests.
+  vi.unstubAllEnvs()
   delete document.documentElement.dataset.hermesDesktopHost
 })
 
@@ -148,6 +150,9 @@ describe('the simple Webapp', () => {
     expect(toast?.message).toBe('m')
     expect(toast?.action).toBeUndefined()
     expect(toast?.secondaryAction).toBeDefined()
+
+    notify({ action: RECOVERY_ACTIONS.openGateways(), kind: 'info', message: 'n' })
+    expect($notifications.get()[0]?.placement).toBe('bottom-right')
     $notifications.set([])
   })
 })

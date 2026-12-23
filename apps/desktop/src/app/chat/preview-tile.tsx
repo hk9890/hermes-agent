@@ -38,6 +38,7 @@ import { FileTypeIcon } from '@/components/ui/file-type-icon'
 import { ToolIcon } from '@/components/ui/tool-icon'
 import { translateNow } from '@/i18n'
 import { openExternalLink } from '@/lib/external-link'
+import { simpleWebapp } from '@/lib/simple-webapp'
 import { $rightRailActiveTabId, type RightRailTabId, selectRightRailTab } from '@/store/layout'
 import { openOverviewPane, OVERVIEW_PANE_ID } from '@/store/overview-pane'
 import {
@@ -479,7 +480,7 @@ const watchPreviewTileMirror = paneMirror<{ id: string }>({
   // A file peek is one of a kind, but the preview zone's "+" is always a new
   // Browser: leaving it to "whatever else the zone holds" left a zone of only
   // file tabs with no "+" at all (#148954).
-  newTab: () => newBrowserTab,
+  newTab: () => (simpleWebapp() ? undefined : newBrowserTab),
   // Pin/unpin rides the zone tab menu for every preview tab: pinned tabs are
   // the explicit cross-session workspace, everything else belongs to the
   // session that opened it (#73890).

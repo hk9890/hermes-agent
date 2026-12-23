@@ -35,7 +35,8 @@ export function discoverJsdomTsFiles(desktopRoot = DESKTOP_ROOT): string[] {
 }
 
 // This fork serves a reduced Webapp (src/lib/simple-webapp.ts). The upstream tests keep testing the
-// full one; the tests of the reduced one clear the variable.
+// full one; the tests of the reduced one clear the variable. The upstream browser specs in e2e/ run a
+// real build: build the renderer with VITE_FULL_WEBAPP=1 for them.
 const FULL_WEBAPP = { VITE_FULL_WEBAPP: '1' }
 
 export function createUiTestProjects(

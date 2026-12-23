@@ -107,7 +107,14 @@ function ChatIdentityChipMenu({ identity, inBand }: ChipMenuProps) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   const openAgent = () => {
-    if (!identity.profile || simpleWebapp()) {
+    // The simple Webapp has no agent page: a click opens the chip's own menu.
+    if (simpleWebapp()) {
+      setMenuOpen(true)
+
+      return
+    }
+
+    if (!identity.profile) {
       return
     }
 
