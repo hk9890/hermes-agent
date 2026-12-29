@@ -1,7 +1,7 @@
-"""Page icons answer without a session, like ``/favicon.ico``; other public files stay gated.
+"""Page icons and the web app manifest answer without a session; other public files stay gated.
 
-Browsers fetch the page icon and the home-screen icon without cookies, so a gated icon answers
-with the sign-in redirect and logs an auto-SSO ``login_start`` with no sign-in behind it.
+Browsers fetch the page icon, the home-screen icon and the manifest without cookies, so a gated one
+answers with the sign-in redirect and logs an auto-SSO ``login_start`` with no sign-in behind it.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ def gated_webapp(monkeypatch, tmp_path):
     dist = tmp_path / "dist-webapp"
     dist.mkdir()
     (dist / "index.html").write_text("<!doctype html><title>Hermes</title>", encoding="utf-8")
-    for name in ("apple-touch-icon.png", "favicon.ico", "hermes.png"):
+    for name in ("apple-touch-icon.png", "favicon.ico", "hermes.png", "manifest.webmanifest"):
         (dist / name).write_bytes(b"\x89PNG icon bytes")
     clear_providers()
     register_provider(StubAuthProvider())
@@ -31,12 +31,18 @@ def gated_webapp(monkeypatch, tmp_path):
     clear_providers()
 
 
-@pytest.mark.parametrize("path", ["/apple-touch-icon.png", "/favicon.ico"])
+@pytest.mark.parametrize("path", ["/apple-touch-icon.png", "/favicon.ico", "/manifest.webmanifest"])
 def test_page_icons_answer_without_a_session(gated_webapp, path):
     response = gated_webapp.get(path, follow_redirects=False)
 
     assert response.status_code == 200, response.headers.get("location")
     assert response.content == b"\x89PNG icon bytes"
+
+
+def test_manifest_has_the_manifest_mime_type(gated_webapp):
+    response = gated_webapp.get("/manifest.webmanifest", follow_redirects=False)
+
+    assert response.headers["content-type"].split(";")[0] == "application/manifest+json"
 
 
 @pytest.mark.parametrize("path", ["/hermes.png", "/apple-touch-icon.png.map", "/apple-touch-icon.pngx"])
@@ -47,7 +53,7 @@ def test_other_files_still_require_sign_in(gated_webapp, path):
     assert "/login" in response.headers["location"]
 
 
-@pytest.mark.parametrize("path", ["/apple-touch-icon.png", "/favicon.ico"])
+@pytest.mark.parametrize("path", ["/apple-touch-icon.png", "/favicon.ico", "/manifest.webmanifest"])
 def test_missing_page_icon_is_a_404_not_the_page(gated_webapp, path):
     (web_server.app.state.web_dist / path.lstrip("/")).unlink()
 
@@ -57,7 +63,7 @@ def test_missing_page_icon_is_a_404_not_the_page(gated_webapp, path):
     assert "html" not in response.headers.get("content-type", "")
 
 
-@pytest.mark.parametrize("path", ["/apple-touch-icon.png", "/favicon.ico"])
+@pytest.mark.parametrize("path", ["/apple-touch-icon.png", "/favicon.ico", "/manifest.webmanifest"])
 def test_page_icon_linked_outside_the_dist_is_a_404(gated_webapp, tmp_path, path):
     outside = tmp_path / "outside.png"
     outside.write_bytes(b"outside bytes")
